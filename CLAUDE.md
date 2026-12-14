@@ -3,6 +3,7 @@
 Jogo de quiz de futebol para crianças, em português do Brasil. A criança vê uma **camisa genérica** com as cores e o padrão do uniforme de um time, lê 3 dicas e escolhe entre 5 opções. Tem modo para vários jogadores (passando o celular), pontos por rapidez com bônus de dificuldade, ranking geral online, painel de admin e instalação como app (PWA).
 
 - Site: https://adivinhe-o-time.netlify.app
+- Código aberto (MIT): https://github.com/marcoscaxias83/adivinhe-o-time (público: nunca colocar senha, e-mail ou dado pessoal no código; `divulgacao/`, `.claude/` e o texto do pedido ao Netlify ficam fora pelo `.gitignore`). Commits usam o e-mail noreply do GitHub (config local do repositório).
 - Admin: https://adivinhe-o-time.netlify.app/admin
 - Versão atual: **26**
 - Desenvolvedor exibido no jogo: "pai do Pereira"
@@ -44,7 +45,7 @@ O dono publica com **`publicar.cmd`** (dois cliques, ou `.\publicar` no PowerShe
 3. pergunta "Publicar a versão N?" e troca o número da versão em todos os lugares (lista `LUGARES` em `verificar.mjs`);
 4. roda `npm install` se faltar `node_modules`, e `netlify deploy --prod --site <id>` (não precisa de `netlify link`);
 5. confere no site: versão nova no ar, `/api/ranking` respondendo, `/api/admin` com senha configurada;
-6. se a pasta tiver git, faz commit "Versão N" e tag `vN`.
+6. se a pasta tiver git, faz commit "Versão N" e tag `vN`, e envia para o GitHub (`origin`).
 
 Opções: `publicar 20` (escolhe o número), `--mesma` (publica de novo sem subir a versão, ex.: o envio falhou), `--teste` (link de rascunho, não mexe no site oficial nem na versão; o link exige login no Netlify e usa o **mesmo** Blobs/ranking do site oficial), `--sem-enviar` (só confere e sobe a versão), `--sim` (não pergunta), `--forcar`.
 

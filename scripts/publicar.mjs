@@ -129,6 +129,11 @@ if (existsSync(join(ROOT, ".git"))) {
   sh(`git commit -q -m "Versão ${alvo}"`);
   if (alvo !== atual || sh(`git rev-parse -q --verify refs/tags/v${alvo}`, { stdio: "ignore" }).status !== 0) sh(`git tag -f v${alvo}`);
   console.log(`  ✔ Guardado como v${alvo}`);
+  // código aberto: manda também para o GitHub (se tiver o "origin" configurado)
+  if (sh("git remote get-url origin", { stdio: "ignore" }).status === 0) {
+    const p = sh(`git push -q origin HEAD && git push -q -f origin v${alvo}`);
+    console.log(p.status === 0 ? "  ✔ Enviado para o GitHub" : "  ⚠ Não consegui enviar para o GitHub (o site já está no ar; rode \"git push\" depois)");
+  }
 }
 
 console.log(`\n✔ Versão ${alvo} publicada: ${SITE}\n`);
