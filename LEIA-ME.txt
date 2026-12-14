@@ -1,0 +1,90 @@
+ADIVINHE O TIME — VERSÃO 26
+===========================
+Site: https://adivinhe-o-time.netlify.app
+
+O ranking geral usa as Netlify Functions e o Netlify Blobs.
+Arrastar a pasta no Netlify ("Drop new files") NÃO publica a função do
+ranking, então o envio é feito pelo Netlify CLI.
+
+
+PUBLICAR UMA VERSÃO NOVA (o jeito fácil)
+----------------------------------------
+Dê dois cliques em  publicar.cmd  (ou, no PowerShell dentro da pasta,
+digite  .\publicar  e Enter).
+
+Ele faz tudo sozinho:
+  1. confere o jogo (erros de JavaScript, dados dos times, pontuação e
+     regras de nome iguais no jogo e no servidor);
+  2. mostra a versão que está no site e a versão nova (ex.: 17 -> 18);
+  3. pergunta "Publicar?" (digite s e Enter);
+  4. troca o número da versão em todos os arquivos;
+  5. envia para o Netlify;
+  6. abre o site e confere se a versão nova, o ranking e o painel do
+     admin estão funcionando.
+Se algo estiver errado, ele para antes de publicar e explica o motivo.
+
+Não precisa mais de Set-ExecutionPolicy, npm install nem netlify link.
+A senha do admin já está gravada no Netlify: não precisa colocar de novo.
+
+Outras opções (no PowerShell, dentro da pasta):
+     .\publicar 20         publica com a versão 20 (em vez da próxima)
+     .\publicar --mesma    publica de novo sem mudar o número da versão
+                           (use se o envio anterior falhou no meio)
+     .\publicar --teste    cria só um link de teste, sem mexer no site
+                           oficial. O link pede login no Netlify, e o
+                           ranking dele é o mesmo do site oficial (para
+                           só testar, escolha "Não participar")
+     .\verificar           só confere o jogo, sem publicar nada
+
+
+PRIMEIRA VEZ EM OUTRO COMPUTADOR
+--------------------------------
+1. Instale o Node.js (versão 20 ou mais nova): https://nodejs.org
+2. No PowerShell, rode um por vez:
+     npm.cmd install -g netlify-cli
+     netlify.cmd login        (abre o navegador; autorize o acesso)
+3. Pronto: use o publicar.cmd.
+
+
+SENHA DO PAINEL DO ADMIN (só se quiser trocar)
+----------------------------------------------
+O painel fica em:  https://adivinhe-o-time.netlify.app/admin
+Ele mostra quantos jogadores e partidas o jogo teve, aberturas do site por
+dia, modos e campeonatos mais escolhidos, e permite apagar um jogador do
+ranking ou zerar o ranking.
+
+A senha já está configurada. Para trocar, rode no PowerShell, dentro da
+pasta (troque MinhaSenhaNova pela sua):
+     netlify.cmd env:set ADMIN_SENHA "MinhaSenhaNova"
+     .\publicar --mesma
+Também dá para trocar pelo site do Netlify: Site configuration >
+Environment variables > ADMIN_SENHA. Depois publique de novo.
+
+
+O QUE TEM NA PASTA
+------------------
+- publicar.cmd         -> publica o jogo (dois cliques)
+- verificar.cmd        -> só confere o jogo, sem publicar
+- scripts/             -> o que o publicar e o verificar fazem por dentro
+- public/              -> o jogo (index.html, ícones, manifesto, sw.js)
+- public/admin.html    -> painel do admin
+- netlify/functions/   -> ranking.mjs (ranking), stat.mjs (contagem
+                          anônima de uso) e admin.mjs (dados do painel)
+- netlify.toml         -> diz ao Netlify onde estão o jogo e a função
+- package.json         -> pacote @netlify/blobs usado pela função
+- CLAUDE.md            -> guia do projeto para o Claude Code
+- LEIA-ME.txt          -> este arquivo
+
+OBSERVAÇÕES
+- Quem já instalou o jogo no celular recebe a versão nova na próxima
+  vez que abrir com internet.
+- O ranking guarda as últimas 3000 partidas.
+- Pontuação (a partir da versão 17): partidas de 20 perguntas; cada acerto
+  vale de 50 a 200 pontos (rapidez soma, dica extra desconta) vezes o
+  bônus de dificuldade dos campeonatos escolhidos (só Brasil = x1, todos
+  os campeonatos = x2,19). Partidas antigas não entram mais no ranking,
+  mas continuam aparecendo no painel do admin.
+- A contagem de aberturas e partidas por dia é anônima (sem nomes) e
+  inclui quem escolheu não participar do ranking. Guarda 180 dias.
+- Nomes com números, símbolos, emojis ou palavrões são recusados no
+  jogo e no servidor.

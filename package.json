@@ -1,0 +1,14 @@
+{
+  "name": "adivinhe-o-time",
+  "version": "26.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Quiz de futebol Adivinhe o time, com ranking geral",
+  "scripts": {
+    "verificar": "node scripts/verificar.mjs",
+    "publicar": "node scripts/publicar.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

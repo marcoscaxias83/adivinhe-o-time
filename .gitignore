@@ -1,0 +1,8 @@
+# Local Netlify folder
+.netlify
+node_modules
+
+# Arquivos só do computador do dono (não vão para o GitHub)
+.claude/
+divulgacao/
+pedido-netlify-open-source.txt

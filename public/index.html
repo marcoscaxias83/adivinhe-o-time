@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1fb1ff">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adivinhe-o-time.netlify.app/">
+<meta property="og:title" content="Adivinhe o time">
+<meta property="og:description" content="Quiz de futebol para crianças: adivinhe o time pelas cores e pistas. 302 times do mundo todo!">
+<meta property="og:image" content="https://adivinhe-o-time.netlify.app/icon-512.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="version" content="26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adivinhe o time">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Adivinhe o time</title>
+<meta name="claude:search" content="Jogo de quiz de futebol para crianças e amigos: cada jogador informa o nome, escolhe campeonatos do mundo todo e o nível fácil (30 segundos) ou difícil (20 segundos). Cada pergunta mostra uma camisa genérica com o padrão do uniforme do time e pistas como estádio, títulos ou jogadores famosos, com cinco opções do mesmo campeonato. Modo para vários jogadores passando o celular, ranking no final, pontos por rapidez com bônus para quem escolhe mais campeonatos, 20 perguntas por partida, ranking geral online por modo fácil e difícil, histórico de partidas que pode ser apagado e botão para compartilhar o resultado pelo WhatsApp. Tem crédito do desenvolvedor e pode ser instalado no celular como aplicativo (PWA), com instruções para iPhone e Android. Visual colorido e infantil com céu, gramado, bola mascote, botões coloridos e confete, estilo jogo de perguntas e respostas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<script>
+/* tema "dia" ou "noite": aplica antes de desenhar a página. Sem escolha salva, segue o modo do celular */
+try{var t=JSON.parse(localStorage.getItem("adt-tema")||"null");if(t!=="noite"&&t!=="dia")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"noite":"dia";document.documentElement.setAttribute("data-tema",t)}catch(e){}
+</script>
+<style>
+:root{color-scheme:light dark;--g1:light-dark(#2e9e4a,#145a27);--g2:light-dark(#279140,#114d21);--card:light-dark(#fff,#1b2420);--ink:light-dark(#14213d,#eef3ef);--soft:light-dark(#eef3f7,#2a3630);--line:light-dark(#d9e2ea,#3a4840);--acc:#ffd400;--ok:#1fa64a;--bad:#e2342b;--wa:#1faa53}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(180deg,var(--g1) 0 64px,var(--g2) 64px 128px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,a.btn{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;color:inherit}
+:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 32px}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.hero{color:#fff;text-align:center;padding:6px 0 10px}
+.hero h1{font-size:clamp(34px,10vw,52px);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hero p{margin:4px 0 0;font-weight:800;opacity:.92}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:16px;padding:10px 18px;font-weight:800;text-decoration:none;text-align:center}
+.main{background:var(--acc);color:#14213d;font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:22px;box-shadow:0 4px 0 #c9a700;width:100%}
+.main:disabled{opacity:.5;cursor:default}
+.ghost{background:var(--soft);color:var(--ink)}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.lbl:first-child{margin-top:0}
+</style>
+
+<!-- Tela 1: nomes -->
+<div class="wrap" id="s-names">
+<style>
+.pl{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.pl span{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#14213d;display:grid;place-items:center;font-family:"Lilita One",Impact,sans-serif;font-size:18px}
+.pl input{flex:1;min-height:52px;font-size:18px;font-weight:800;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);color:var(--ink)}
+.pl input:focus{border-color:var(--acc);outline:none}
+.pl button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);font-size:22px;font-weight:800}
+#addP{width:100%;margin:2px 0 16px}
+.hist{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px}
+.hist ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hist li{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px}
+.hist b{font-size:16px}
+.clr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.clr .btn{min-height:44px;font-size:15px;padding:6px 14px}
+.clr p{margin:0;flex:1 1 100%;font-weight:800;font-size:15px}
+.danger{background:var(--bad);color:#fff}
+#s-names{position:relative}
+.tg{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;display:flex;gap:8px;z-index:2}
+.tgb{width:46px;height:46px;border-radius:50%;border:3px solid #1d1a4f;background:#fff;box-shadow:0 4px 0 #1d1a4f;font-size:21px;line-height:1;display:grid;place-items:center;padding:0}
+.tgb:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a4f}
+.instTop{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 12px;min-height:50px;padding:6px 16px;border:3px solid #1d1a4f;border-radius:99px;background:#fff;color:#1d1a4f;font-weight:800;font-size:17px;box-shadow:0 4px 0 #1d1a4f}
+.instTop:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a4f}
+.instTop[hidden]{display:none}
+</style>
+  <div class="tg"><button class="tgb" id="somBtn"></button><button class="tgb" id="temaBtn"></button></div>
+  <header class="hero"><svg class="ball" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="50" fill="#fff" stroke="#1d1a4f" stroke-width="6"/><path d="M60 40 l16 12 -6 19 h-20 l-6 -19z" fill="#1d1a4f"/><path d="M60 14 v14 M24 34 l12 8 M96 34 l-12 8 M30 96 l10 -12 M90 96 l-10 -12" stroke="#1d1a4f" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="86" r="6" fill="#1d1a4f"/><circle cx="76" cy="86" r="6" fill="#1d1a4f"/><circle cx="46" cy="84" r="2" fill="#fff"/><circle cx="78" cy="84" r="2" fill="#fff"/><path d="M50 98 q10 8 20 0" fill="none" stroke="#1d1a4f" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="94" r="5" fill="#ff8fab"/><circle cx="86" cy="94" r="5" fill="#ff8fab"/></svg><h1>Adivinhe o time</h1><p>Quem vai jogar?</p></header>
+  <button class="instTop" id="instBtn">📲 Instalar o jogo no celular</button>
+  <section class="card">
+    <p class="lbl">Nome de cada jogador</p>
+    <div id="plist"></div>
+    <p class="nmErr" id="nmErr" hidden></p>
+    <p class="nmTip">Use só letras: o primeiro nome ou um apelido, como Pedro ou Lulu.</p>
+    <button class="btn ghost" id="addP">+ Adicionar jogador</button>
+    <button class="btn main" id="toOpts">Continuar</button>
+    <button class="btn onb" id="onOpen">🌐 Jogar online com amigos</button>
+    <button class="btn ghost" id="howOpen">❓ Como jogar</button>
+    <button class="btn rkb" id="rkOpen1" hidden>Ranking geral</button>
+    <div class="hist" id="hist" hidden><p class="lbl">Histórico neste aparelho</p><ul id="histL"></ul>
+      <div class="clr"><button class="btn ghost" id="clr">Limpar histórico</button></div>
+      <div class="clr" id="clrAsk" hidden><p>Apagar todas as partidas e recordes deste aparelho?</p><button class="btn danger" id="clrYes">Sim, apagar</button><button class="btn ghost" id="clrNo">Cancelar</button></div>
+    </div>
+  </section>
+  <p class="cred">Desenvolvedor: <b>pai do Pereira</b><span class="ver">Versão 26</span><button id="relOpen">⚠️ Relatar um problema</button><a class="oss" href="https://github.com/marcoscaxias83/adivinhe-o-time" target="_blank" rel="noopener">Jogo grátis e de código aberto</a></p>
+</div>
+
+<!-- Aviso de instalação -->
+<style>
+.cred{color:#fff;text-align:center;font-size:14px;margin:14px 0 0}
+.cred b{font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:17px}
+.cred .oss{display:inline-block;margin-top:8px;color:#fff;font-size:13px;font-weight:700;text-decoration:underline;padding:10px 6px}
+.cred button{display:block;margin:10px auto 0;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.18);color:#fff;border-radius:99px;min-height:44px;padding:6px 16px;font-weight:800;font-size:15px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,20,14,.6);display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.ov .card{width:100%;max-width:480px;animation:up .3s;max-height:100%;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ov h2{font-size:28px;margin-bottom:6px}
+.ov p{margin:0 0 10px}
+.ov ol{margin:0 0 12px;padding-left:22px;display:grid;gap:6px;font-weight:600}
+.ov small{display:block;font-size:13px;opacity:.75;margin:0 0 14px}
+.ov .foot{display:flex;gap:10px}
+.ov .foot .btn{flex:1}
+.ov.atop{align-items:flex-start;padding-top:calc(14px + env(safe-area-inset-top))}
+.arrow{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;text-align:center;color:#fff;font-weight:800;font-size:15px;text-shadow:0 2px 0 #1d1a4f;pointer-events:none}
+.arrow svg{display:block;margin:4px auto 0;width:54px;height:54px;animation:point 1s ease-in-out infinite}
+.arrow.right{left:auto;right:10px;transform:none;text-align:right;max-width:170px}
+.arrow.right svg{margin:4px 8px 0 auto}
+.arrow.up{top:calc(6px + env(safe-area-inset-top));bottom:auto;left:auto;right:16px;transform:none;display:flex;flex-direction:column-reverse;align-items:flex-end}
+.arrow.up svg{transform:rotate(180deg);animation:none;margin:0 0 4px}
+.ov.atop.down{align-items:flex-end}
+@keyframes point{50%{transform:translateY(10px)}}
+#howOpen{width:100%}
+#rel{z-index:22}
+.resp{z-index:19;background:rgba(10,20,40,.35)}
+.resp .card{padding:14px 16px 10px}
+.respTop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#respJ{flex:none;width:74px;border-radius:50%;background:radial-gradient(closest-side,#fffbe6,#fffbe6 70%,transparent)}
+#respJ svg{display:block;width:100%;height:auto}
+.resp #fb{font-size:clamp(24px,7vw,30px);line-height:1.1}
+#respT{margin:4px 0 0;font-weight:800;font-size:16px;line-height:1.25}
+#respT small{display:block;font-weight:700;font-size:14px;opacity:.75}
+.resp .sabia{margin:0 0 12px;font-size:16px;padding:8px 12px}
+.resp #next{width:100%;min-height:56px}
+.resp .relq{display:block;width:100%;text-align:center;margin-top:4px}
+:root[data-tema=noite] #respJ{background:radial-gradient(closest-side,#fff6d6,#fff6d6 70%,transparent)}
+.relTipos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.relTipos label{display:block;cursor:pointer}
+.relTipos input{position:absolute;opacity:0;pointer-events:none}
+.relTipos span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;height:100%;padding:6px 8px;border:3px solid var(--ink);border-radius:14px;background:var(--soft);font-weight:800;font-size:14px;line-height:1.2}
+.relTipos input:checked+span{background:#3a86ff;color:#fff}
+.relTipos input:focus-visible+span{outline:3px solid #ffd23f;outline-offset:2px}
+#relMsg{display:block;width:100%;font:inherit;font-size:16px;border:3px solid var(--ink);border-radius:14px;padding:10px;margin:6px 0 4px;resize:vertical;background:#fff;color:inherit}
+.relQ{background:#fff3c4;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:800}
+.relq{flex:1 1 100%;text-align:left;padding:0 4px;border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;font-size:14px;min-height:44px;opacity:.8}
+:root[data-tema=noite] #relMsg{background:#15133d}
+:root[data-tema=noite] .relQ{background:#3a3315}
+#how .card{padding-bottom:0}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.how li{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px 10px;line-height:1.25;font-size:15px}
+.how li>span{flex:none;font-size:22px;line-height:1.1;width:28px;text-align:center}
+.how b{display:block;font-size:16px}
+#how .foot{position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;margin-top:4px}
+</style>
+<div class="arrow" id="iosArrow" hidden aria-hidden="true"><span id="arrowTxt">Compartilhar fica aqui embaixo</span><svg viewBox="0 0 60 60"><path d="M30 6v38M14 30l16 16 16-16" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 6v38M14 30l16 16 16-16" fill="none" stroke="#1d1a4f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="ov" id="how" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
+  <section class="card">
+    <h2 class="big" id="howT">Como jogar</h2>
+    <ul class="how" id="howL"></ul>
+    <div class="foot"><button class="btn main" id="howOk">Entendi, vamos jogar!</button></div>
+  </section>
+</div>
+<!-- Relatar um problema: o Netlify Forms recebe (form "relato") e avisa o dono por e-mail -->
+<!-- Janela da resposta: resultado, camisa revelada, curiosidade e botão Próxima -->
+<div class="ov resp" id="resp" hidden role="dialog" aria-modal="true" aria-labelledby="fb">
+  <section class="card">
+    <div class="respTop"><div id="respJ" aria-hidden="true"></div><div><div id="fb" class="big"></div><p id="respT"></p></div></div>
+    <p class="sabia" id="sabia" hidden></p>
+    <button class="btn main" id="next">Próxima</button>
+    <button class="relq" id="relQ">⚠️ Achou um erro aqui?</button>
+  </section>
+</div>
+<div class="ov" id="rel" hidden role="dialog" aria-modal="true" aria-labelledby="relT">
+  <form class="card" id="relF" name="relato" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="relato">
+    <p hidden><label>Não preencha: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="info" id="relInfo">
+    <div id="relBody">
+      <h2 class="big" id="relT">Relatar um problema</h2>
+      <p class="relQ" id="relSobre" hidden></p>
+      <p class="lbl">O que aconteceu?</p>
+      <div class="relTipos">
+        <label><input type="radio" name="tipo" value="Dica ou time errado" checked><span>Dica ou time errado</span></label>
+        <label><input type="radio" name="tipo" value="Camisa com cor errada"><span>Camisa com cor errada</span></label>
+        <label><input type="radio" name="tipo" value="O jogo travou ou deu erro"><span>O jogo travou ou deu erro</span></label>
+        <label><input type="radio" name="tipo" value="Ideia para o jogo"><span>Ideia para o jogo</span></label>
+      </div>
+      <label class="lbl" for="relMsg">Conte para a gente</label>
+      <textarea id="relMsg" name="mensagem" maxlength="500" rows="4" required placeholder="Ex.: a pista do Santos está errada"></textarea>
+      <small>Não escreva telefone, endereço nem sobrenome.</small>
+      <p class="nmErr" id="relErr" hidden></p>
+      <div class="foot"><button type="button" class="btn ghost" id="relNo">Cancelar</button><button type="submit" class="btn main" id="relSend">Enviar</button></div>
+    </div>
+    <div id="relOk" hidden>
+      <h2 class="big">Obrigado! 💌</h2>
+      <p>Seu recado foi enviado. O pai do Pereira vai ler.</p>
+      <div class="foot"><button type="button" class="btn main" id="relFim">Voltar</button></div>
+    </div>
+  </form>
+</div>
+<div class="ov" id="inst" hidden role="dialog" aria-modal="true" aria-labelledby="instT">
+  <section class="card">
+    <h2 class="big" id="instT">Coloque o jogo no celular</h2>
+    <p id="instTxt">Coloque o jogo na tela de início para abrir com um toque, como um aplicativo:</p>
+    <ol id="instSteps"></ol>
+    <small id="instNote">Depois de instalado, o jogo abre em tela cheia.</small>
+    <div class="foot"><button class="btn ghost" id="instNo">Agora não</button><button class="btn main" id="instOk">Entendi</button><button class="btn main" id="instNow" hidden>Instalar agora</button></div>
+  </section>
+</div>
+
+<!-- Tela 2: opções -->
+<div class="wrap" id="s-opts" hidden>
+<style>
+.grp{margin-bottom:8px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.gh b{font-size:15px}
+.gh button{border:0;background:none;font-weight:800;font-size:13px;color:var(--ink);text-decoration:underline;min-height:32px;padding:0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-weight:800;font-size:14px}
+.chip[aria-pressed=true]{background:#14213d;border-color:#14213d;color:#fff}
+#allL{width:100%;margin-bottom:10px;min-height:42px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{border:3px solid var(--line);background:var(--card);border-radius:14px;padding:6px;min-height:48px;text-align:center}
+.seg button strong{display:block;font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:18px}
+.seg button small{display:block;font-size:13px;line-height:1.25;opacity:.8;font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:#fff6c2;color:#14213d}
+.foot{display:flex;gap:10px;margin-top:16px}
+.foot .ghost{flex:none}
+#pinfo{text-align:center;font-weight:800;font-size:14px;margin:10px 0 0;opacity:.8}
+</style>
+  <header class="hero"><h1>Monte o jogo</h1><p id="whoP"></p></header>
+  <section class="card">
+    <p class="lbl">Campeonatos</p>
+    <button class="btn ghost" id="allL">Marcar todos</button>
+    <div id="leagues"></div>
+    <p class="lbl">Nível</p>
+    <div class="seg two" id="lvl"></div>
+    <div class="bonus" id="bonus"></div>
+    <div id="rkOptBox" hidden><p class="lbl">Ranking geral do site</p><div class="seg two" id="rkOpt"></div></div>
+    <div class="foot"><button class="btn ghost" id="back">Voltar</button><button class="btn main" id="go">Começar</button></div>
+    <p id="pinfo"></p>
+  </section>
+</div>
+
+<!-- Tela: ranking geral -->
+<div class="wrap" id="s-rank" hidden>
+<style>
+.rkb{width:100%;margin-top:12px;background:#3a86ff;color:#fff}
+.rtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.rtabs button,.rsub button{border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;min-height:46px;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--ink)}
+.rtabs button[aria-pressed=true]{background:#ffd23f}
+.rsub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#rkMode button:nth-child(1)[aria-pressed=true]{background:#06b67a;color:#fff}
+#rkMode button:nth-child(2)[aria-pressed=true]{background:#ff4d6d;color:#fff}
+#rkPer button[aria-pressed=true]{background:#3a86ff;color:#fff}
+.bonus{margin-top:14px;background:#fff7d1;border:3px solid var(--ink);border-radius:16px;padding:10px 12px}
+.bonus b{display:block;font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:22px;color:#f77f00}
+.bonus span{font-size:14px}
+#rkList{margin-bottom:12px}
+#rkList .sc small{display:block;font-family:Nunito,system-ui,sans-serif;font-size:12px;text-align:end;opacity:.75}
+#rkMsg{text-align:center;font-weight:800;margin:6px 0 12px}
+#rkInfo{text-align:center;font-size:14px;margin:0 0 10px;opacity:.8}
+</style>
+  <header class="hero"><h1>Ranking geral</h1><p>Todo mundo que jogou no site</p></header>
+  <section class="card">
+    <div class="rtabs" id="rkTab"><button data-t="best" aria-pressed="true">Recordes</button><button data-t="players" aria-pressed="false">Jogadores</button><button data-t="recent" aria-pressed="false">Últimas</button></div>
+    <div class="rsub" id="rkMode"><button data-m="1" aria-pressed="true">Modo fácil</button><button data-m="2" aria-pressed="false">Modo difícil</button></div>
+    <p id="rkInfo"></p>
+    <ol class="rank" id="rkList"></ol>
+    <p id="rkMsg"></p>
+    <button class="btn main" id="rkBack">Voltar</button>
+  </section>
+</div>
+
+<!-- Tela 3: vez do jogador -->
+<div class="wrap" id="s-turn" hidden>
+<style>
+#s-turn .card{text-align:center;padding:34px 20px;margin-top:18vh}
+#s-turn p{margin:0 0 6px;font-weight:800;opacity:.75}
+#s-turn h2{font-size:clamp(38px,11vw,56px);margin-bottom:8px;overflow-wrap:anywhere}
+#turnInfo{margin-bottom:22px!important}
+</style>
+  <section class="card">
+    <p>Passe o celular para</p>
+    <h2 id="turnName"></h2>
+    <p id="turnInfo"></p>
+    <button class="btn main" id="ready">Estou pronto!</button>
+  </section>
+</div>
+
+<!-- Tela: jogar online (criar ou entrar numa sala) -->
+<div class="wrap" id="s-sala" hidden>
+<style>
+.onb{width:100%;margin-top:12px;background:#06b67a;color:#fff}
+.inp{display:block;width:100%;font:inherit;font-size:18px;font-weight:800;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;background:#fff;color:inherit;margin:4px 0 10px;min-height:52px}
+.ou{text-align:center;font-weight:800;margin:18px 0 8px;opacity:.8}
+.codeRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.codeRow .inp{margin:0;font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:4px;text-align:center}
+.codeRow .btn{background:#3a86ff;color:#fff}
+#onVoltar{width:100%;margin-top:16px}
+.lbCode{font-family:"Lilita One",Impact,sans-serif;font-size:clamp(46px,15vw,64px);letter-spacing:6px;text-align:center;line-height:1;margin:2px 0 10px;color:#3a86ff}
+.lbList{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.lbList li{display:flex;align-items:center;gap:8px;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:800;font-size:17px;min-height:46px}
+.lbList li span{flex:1;overflow-wrap:anywhere;text-align:left}
+.lbList li span:first-child{flex:none;font-size:20px}
+.lbList li small{font-weight:700;opacity:.7;font-size:13px}
+.lbList button{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#ffe1e5;color:#c1121f;font-weight:900;font-size:18px}
+.lbMsg{text-align:center;font-weight:800;margin:8px 0;min-height:1.2em}
+.lbCfg{text-align:center;font-size:14px;opacity:.8;margin:0 0 6px}
+#lbGo{margin-top:6px}
+#lbOpts,#lbSair{width:100%;margin-top:10px}
+.cnt{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(20,33,61,.75);color:#ffd23f;font-family:"Lilita One",Impact,sans-serif;font-size:min(42vw,220px);text-shadow:0 6px 0 #1d1a4f}
+.cnt small{display:block;font-size:24px;color:#fff;text-align:center;text-shadow:none;font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.salaBox{margin:0 0 12px}
+.rank li.eu{outline:3px solid #3a86ff}
+:root[data-tema=noite] .inp{background:#15133d}
+:root[data-tema=noite] .lbCode{color:#6aa5ff}
+</style>
+  <header class="hero"><h1>Jogar online</h1><p>Cada amigo joga no seu celular, com as mesmas perguntas</p></header>
+  <section class="card">
+    <label class="lbl" for="onNome">Seu nome</label>
+    <input class="inp" id="onNome" maxlength="15" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Seu nome ou apelido">
+    <p class="nmErr" id="onErr" hidden></p>
+    <button class="btn main" id="onCriar">Criar uma sala</button>
+    <p class="ou">ou entre na sala de um amigo</p>
+    <div class="codeRow"><input class="inp" id="onCod" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="00000" aria-label="Código da sala (5 números)"><button class="btn" id="onEntrar">Entrar</button></div>
+    <button class="btn ghost" id="onVoltar">Voltar</button>
+  </section>
+</div>
+
+<!-- Tela: sala de espera -->
+<div class="wrap" id="s-lobby" hidden>
+  <header class="hero"><h1>Sala de jogo</h1><p id="lbSub">Mande o código para seus amigos</p></header>
+  <section class="card">
+    <p class="lbl" style="text-align:center">Código da sala</p>
+    <div class="lbCode" id="lbCod"></div>
+    <div class="share"><a class="btn wa" id="lbWa" href="https://wa.me/" target="_blank" rel="noopener">Chamar amigos no WhatsApp</a><button class="btn ghost" id="lbCopy">Copiar convite</button><p id="lbCopied" class="lbMsg" style="min-height:0;margin:0"></p></div>
+    <p class="lbl">Jogadores (<span id="lbN">1</span> de 10)</p>
+    <ul class="lbList" id="lbList"></ul>
+    <p class="lbCfg" id="lbCfg"></p>
+    <p class="lbMsg" id="lbMsg"></p>
+    <button class="btn main" id="lbGo" hidden>Começar partida</button>
+    <button class="btn ghost" id="lbOpts" hidden>Mudar campeonatos ou nível</button>
+    <button class="btn ghost" id="lbSair">Sair da sala</button>
+  </section>
+</div>
+<div class="cnt" id="cnt" hidden aria-live="assertive"><div><span id="cntN">3</span><small>Prepare-se!</small></div></div>
+
+<!-- Tela 4: pergunta -->
+<div id="s-game" hidden>
+<style>
+.hd{max-width:640px;margin:0 auto;padding:10px 14px 4px;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hd .who{flex:1;font-family:"Lilita One",Impact,sans-serif;font-size:clamp(22px,6vw,30px);text-shadow:0 2px 0 rgba(0,0,0,.25);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{background:rgba(0,0,0,.28);border-radius:99px;padding:5px 12px;font-weight:800;white-space:nowrap;font-size:15px}
+#quit{border:0;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;min-height:36px;padding:4px 12px;font-weight:800;font-size:14px}
+.bar{max-width:612px;margin:4px auto 0;height:10px;background:rgba(0,0,0,.25);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s}
+.q{max-width:640px;margin:10px auto 0;padding:0 14px 28px}
+.clock{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:10px;position:relative}
+.clock i{position:absolute;inset:0 auto 0 0;background:var(--ok);width:100%}
+.clock.warn i{background:var(--bad)}
+.tline{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin:-6px 0 8px}
+#valeBox{display:inline-block;border-radius:8px;padding:0 4px;margin-left:-4px}
+#valeBox.cai{animation:cai .9s}
+@keyframes cai{0%,40%{background:#ff4d6d;color:#fff;transform:scale(1.15)}100%{background:transparent;transform:none}}
+@media (prefers-reduced-motion:reduce){#valeBox.cai{animation:none;color:var(--bad)}}
+.top{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:12px;align-items:center}
+
+#somG{border:0;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;min-height:36px;min-width:40px;padding:2px 8px;font-size:17px;line-height:1}
+.sabia{flex:1 1 100%;margin:0;background:#e3f4ff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:700;font-size:15px;line-height:1.3;animation:pop .35s}
+.sabia b{color:#2f6fd6;margin-right:4px}
+#shield svg{width:100%;height:auto;display:block;filter:drop-shadow(0 5px 0 rgba(0,0,0,.15))}
+#shield.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.7) rotate(-6deg)}70%{transform:scale(1.06)}100%{transform:none}}
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.clues li{background:var(--soft);border-radius:12px;padding:6px 10px;font-weight:600;font-size:16px;line-height:1.3}
+.clues b{display:block;font-size:12px;opacity:.7;font-weight:800}
+.ask{margin:10px 0 8px;font-size:clamp(20px,5.5vw,24px)}
+.opts{display:grid;gap:6px}
+.opts button{min-height:46px;border:3px solid var(--line);background:var(--card);border-radius:14px;padding:5px 10px;font-weight:800;font-size:17px;text-align:start;display:flex;gap:10px;align-items:center;line-height:1.2}
+.opts button:active{transform:scale(.98)}
+.opts button span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:15px}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .35s}
+.opts button.gone{visibility:hidden}
+.opts button:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+#fb{font-size:clamp(20px,5.5vw,24px)}
+#fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
+#fb .fbEx{display:block;font-size:15px;color:var(--bad);margin-top:2px}
+#help{min-height:44px;font-size:15px;padding:6px 14px}#help:disabled{opacity:.45;cursor:default}
+
+@media(max-width:400px){.top{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:10px}.clues li{font-size:15px;padding:5px 9px}.card{padding:14px}#help{width:100%}}
+@media(max-height:700px) and (max-width:500px){.top{grid-template-columns:minmax(0,76px) minmax(0,1fr)}.opts button{min-height:42px;font-size:16px}.ask{margin:8px 0 6px}.q .card{padding:12px}}
+</style>
+  <div class="hd"><span class="who" id="gWho"></span><span class="pill" id="qn"></span><span class="pill" id="pts"></span><button id="somG"></button><button id="quit">Sair</button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <main class="q">
+    <section class="card">
+      <div id="clockBox" hidden><div class="tline"><span id="valeBox">Vale <b id="vale"></b> pts</span><span id="secs"></span></div><div class="clock" id="clock"><i id="clockI"></i></div></div>
+      <div class="top"><div id="shield"></div><ul class="clues" id="clues"></ul></div>
+      <p class="ask big">Que time é esse?</p>
+      <div class="opts" id="opts"></div>
+      <div class="row">
+        <button class="btn ghost" id="help"></button>
+        <button class="btn ghost" id="extra"></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Tela 5: resultado -->
+<div class="wrap" id="s-end" hidden>
+<style>
+#s-end .card{text-align:center}
+.stars{font-size:60px;letter-spacing:6px;color:var(--acc);text-shadow:0 3px 0 #c9a700;line-height:1}
+.stars .off{color:var(--soft);text-shadow:none}
+#eTitle{font-size:clamp(32px,9vw,46px);margin:8px 0 4px;overflow-wrap:anywhere}
+#eSub{font-weight:800;font-size:19px;margin:0 0 6px}
+#eCfg{font-size:14px;opacity:.75;margin:0 0 14px}
+.rank{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;text-align:start}
+.rank li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px}
+.rank li.first{background:#fff6c2;color:#14213d}
+.rank .pos{flex:none;width:34px;height:34px;border-radius:50%;background:#14213d;color:#fff;display:grid;place-items:center;font-family:"Lilita One",Impact,sans-serif}
+.rank li.first .pos{background:var(--acc);color:#14213d}
+.rank .nm{flex:1;font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.rank .sc{font-family:"Lilita One",Impact,sans-serif;font-size:22px;white-space:nowrap;text-align:end}
+.rank .sc small{display:block;font-family:Nunito,system-ui,sans-serif;font-size:12px;opacity:.75}
+.nmErr{margin:-2px 0 10px;color:#e63946;font-weight:800;font-size:15px}
+.nmTip{margin:-4px 0 12px;font-size:13px;opacity:.75}
+.pl input.err{border-color:#e63946!important;box-shadow:0 0 0 4px #ffc9cf}
+.rank small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.share{display:grid;gap:10px;margin:6px 0 10px}
+.wa{background:var(--wa);color:#fff;font-size:19px;box-shadow:0 4px 0 #13813e}
+#copied{font-size:14px;font-weight:800;min-height:1.2em;margin:0}
+.again{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.again .main{font-size:19px}
+.note{color:#fff;opacity:.9;font-size:13px;text-align:center;margin:14px 6px 0}
+.miss{margin-top:18px;border-top:2px dashed var(--line);padding-top:12px;text-align:start}
+.miss ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.miss li{display:flex;align-items:center;gap:6px;background:var(--soft);border:2px solid var(--ink);border-radius:14px;padding:5px 6px}
+.miss svg{flex:none;width:38px;height:auto;border-radius:50%;background:radial-gradient(closest-side,#fffbe6,#fffbe6 70%,transparent)}
+.miss b{display:block;font-size:14px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.miss small{display:block;font-size:12px;opacity:.75;line-height:1.2}
+</style>
+  <section class="card">
+    <svg class="trophy" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 18h60v26c0 20-13 34-30 34S30 64 30 44z" fill="#ffd23f" stroke="#1d1a4f" stroke-width="5" stroke-linejoin="round"/><path d="M30 26H14c0 16 8 26 20 28M90 26h16c0 16-8 26-20 28" fill="none" stroke="#1d1a4f" stroke-width="5" stroke-linecap="round"/><rect x="52" y="78" width="16" height="14" fill="#ffd23f" stroke="#1d1a4f" stroke-width="5"/><rect x="36" y="92" width="48" height="16" rx="4" fill="#ff4d6d" stroke="#1d1a4f" stroke-width="5"/><path d="M48 32l5 10 11 1-8 7 3 11-11-6-10 6 3-11-8-7 11-1z" fill="#fff" opacity=".9"/></svg><div class="stars" id="stars"></div>
+    <h2 id="eTitle"></h2>
+    <p id="eSub"></p>
+    <p id="eCfg"></p>
+    <div class="salaBox" id="salaBox" hidden><p class="lbl" id="salaT">Placar da sala</p><ol class="rank" id="salaRank"></ol><p class="lbMsg" id="salaMsg"></p></div>
+    <ol class="rank" id="rank"></ol>
+    <div class="share">
+      <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+      <button class="btn ghost" id="copy">Copiar resultado</button>
+      <p id="copied"></p>
+      <button class="btn rkb" id="rkOpen2" hidden>Ver ranking geral</button>
+      <p id="rkSent"></p>
+    </div>
+    <div class="again"><button class="btn ghost" id="change">Mudar opções</button><button class="btn main" id="again">Jogar de novo</button></div>
+    <div class="miss" id="missBox" hidden><p class="lbl" id="missT">Times que você errou</p><ul id="missL"></ul></div>
+  </section>
+  <p class="note">As camisas são desenhos genéricos com as cores e o padrão do uniforme de cada time.</p>
+  <p class="cred">Desenvolvedor: <b>pai do Pereira</b><span class="ver">Versão 26</span></p>
+</div>
+
+<style>
+/* ===== tema infantil ===== */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--card:#fff;--ink:#1d1a4f;--soft:#eef4ff;--line:#c9d3f0;--acc:#ffd23f;--ok:#06b67a;--bad:#e63946;--sh:0 6px 0 #1d1a4f}
+body{color:var(--ink);background:
+ radial-gradient(circle,rgba(255,255,255,.55) 0 3px,transparent 4px) 0 0/70px 70px,
+ radial-gradient(circle,rgba(255,255,255,.35) 0 2px,transparent 3px) 35px 35px/70px 70px,
+ linear-gradient(180deg,#1fb1ff,#62d6ff) top/100% 260px no-repeat,
+ repeating-linear-gradient(90deg,#43d15f 0 54px,#37c253 54px 108px)}
+.card{border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:28px}
+.hero{padding-top:4px}
+.hero h1,#s-opts .hero h1{color:#ffd23f;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),0 8px 0 var(--ink);transform:rotate(-2deg);letter-spacing:.5px}
+.hero p{color:#fff;text-shadow:0 2px 0 rgba(29,26,79,.55);font-size:18px}
+.ball{display:block;width:84px;height:84px;margin:0 auto -6px;animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+.btn{border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.main{background:#ffd23f;color:var(--ink);box-shadow:0 6px 0 var(--ink)}
+.main:disabled{background:#e9e4c8;box-shadow:0 6px 0 #9a96b8;border-color:#9a96b8;color:#7a769a;opacity:1}
+.ghost{background:#eef4ff;color:var(--ink)}
+.lbl{font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:19px;letter-spacing:.3px}
+.pl span{background:#ff4d6d;color:#fff;border:3px solid var(--ink);width:40px;height:40px}
+.pl:nth-child(2) span{background:#3a86ff}.pl:nth-child(3) span{background:#06b67a}.pl:nth-child(4) span{background:#9b5de5}.pl:nth-child(5) span{background:#f77f00}.pl:nth-child(6) span{background:#ffd23f;color:var(--ink)}
+.pl input{border:3px solid var(--ink);background:#fff;color:var(--ink)}
+.pl input:focus{border-color:#3a86ff;box-shadow:0 0 0 4px #b9d4ff}
+.pl button{border:3px solid var(--ink);background:#fff}
+.hist li{background:#fff7d1;border:2px solid var(--ink)}
+.grp{background:#f4f7ff;border:2px solid var(--line);border-radius:18px;padding:8px 10px}
+.gh b{font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:17px}
+.chip{border:3px solid var(--ink);background:#fff;color:var(--ink)}
+.chip[aria-pressed=true]{background:#ff4d6d;border-color:var(--ink);color:#fff}
+.grp:nth-child(2) .chip[aria-pressed=true]{background:#3a86ff}
+.grp:nth-child(3) .chip[aria-pressed=true]{background:#06b67a}
+.grp:nth-child(4) .chip[aria-pressed=true]{background:#9b5de5}
+.seg button{border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.seg button[aria-pressed=true]{background:#06b67a;color:#fff;border-color:var(--ink)}
+#lvl button:nth-child(2)[aria-pressed=true]{background:#ff4d6d}
+#per button[aria-pressed=true]{background:#3a86ff}
+#pinfo{color:var(--ink)}
+.hd .who{color:#ffd23f;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),0 5px 0 var(--ink)}
+.pill,#quit{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.bar{border:3px solid var(--ink);height:16px;background:#fff}
+.bar i{background:repeating-linear-gradient(45deg,#ffd23f 0 10px,#ffb703 10px 20px)}
+.tline{font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:17px}
+.clock{height:18px;border:3px solid var(--ink);background:#fff}
+.clock i{background:repeating-linear-gradient(45deg,#06d6a0 0 12px,#06b67a 12px 24px);background-size:34px 34px;animation:roll .6s linear infinite}
+.clock.warn i{background:repeating-linear-gradient(45deg,#ff6b6b 0 12px,#e63946 12px 24px);background-size:34px 34px}
+.clock.warn{animation:pulse .5s ease-in-out infinite}
+@keyframes roll{to{background-position:34px 0}}
+@keyframes pulse{50%{transform:scale(1.03)}}
+#shield svg{animation:float 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(29,26,79,.35))}
+@keyframes float{50%{transform:translateY(-6px) rotate(2deg)}}
+.clues li{border:2px solid var(--ink);background:#fff3c4}
+.clues li:nth-child(2){background:#d7f2ff}.clues li:nth-child(3){background:#e9ddff}
+.ask{color:var(--ink)}
+.opts button{color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .08s,opacity .2s}
+.opts button span{background:#fff;color:var(--ink);border:2px solid var(--ink);text-shadow:none}
+.opts .o0{background:#ff4d6d}.opts .o1{background:#3a86ff}.opts .o2{background:#f59f00}.opts .o3{background:#06b67a}.opts .o4{background:#9b5de5}
+.opts button:disabled:not(.ok):not(.bad){opacity:.35}
+.opts button.ok{background:#06b67a;border-color:var(--ink);outline:5px solid #ffd23f;animation:yay .6s}
+.opts button.bad{background:#5d5a7a;border-color:var(--ink);text-decoration:line-through}
+@keyframes yay{30%{transform:scale(1.06)}60%{transform:scale(.97)}}
+#fb.ok{color:var(--ok);animation:yay .6s}#fb.bad{color:var(--bad)}
+#help{background:#9b5de5;color:#fff}
+#s-turn .card{background:#fff7d1}
+#s-turn h2{color:#3a86ff;text-shadow:0 4px 0 var(--ink)}
+.trophy{width:96px;height:96px;display:block;margin:0 auto 4px;animation:hop 1.8s ease-in-out infinite}
+.stars{color:#ffd23f;text-shadow:0 4px 0 var(--ink)}
+.stars span{display:inline-block;animation:pop .5s backwards}
+.stars span:nth-child(2){animation-delay:.15s}.stars span:nth-child(3){animation-delay:.3s}
+.stars .off{color:#dfe5f5;text-shadow:0 4px 0 #b8c2e0}
+#eTitle{color:#ff4d6d;text-shadow:0 4px 0 var(--ink)}
+.rank li{border:3px solid var(--ink);background:#eef4ff}
+.rank li.first{background:#ffd23f}
+.rank .pos{border:2px solid var(--ink)}
+.wa{background:#25d366;color:#fff;box-shadow:0 5px 0 var(--ink)}
+.cred,.note{text-shadow:0 2px 0 rgba(29,26,79,.5)}
+.cred b{color:#ffd23f;font-size:19px}
+.ver{display:block;margin-top:2px;font-weight:800;font-size:13px;opacity:.95}
+.cred button{border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#shield{transition:filter .25s}
+#shield.fog{filter:blur(14px) saturate(.6);transition:none}
+#shield.fog.go{filter:blur(0) saturate(1);transition:filter 5s ease-out}
+#extra{background:#f77f00;color:#fff}
+.clues li.ex{background:#d9fbe8;animation:pop .35s}
+.row #help,.row #extra{flex:1 1 150px;font-size:14px;padding:6px 10px}
+/* reserva espaço embaixo para o selo do Netlify não cobrir os botões */
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.ov{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+</style>
+<style>
+/* ===== modo noite: estádio à noite (html[data-tema=noite]) =====
+   --ink continua sendo a cor das bordas e sombras (fica quase preta); o texto usa --txt */
+:root[data-tema=noite]{color-scheme:dark;--card:#211e55;--ink:#0a0828;--txt:#f4f2ff;--soft:#2c2a6e;--line:#3d3a85;--bad:#ff6b7a}
+:root[data-tema=noite] body{color:var(--txt);background:
+ radial-gradient(circle,#fff 0 1.5px,transparent 2.5px) 12px 14px/90px 64px repeat-x,
+ radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 2px) 55px 60px/110px 64px repeat-x,
+ radial-gradient(circle,#fff 0 1.2px,transparent 2.2px) 30px 120px/80px 64px repeat-x,
+ radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 2px) 75px 180px/100px 64px repeat-x,
+ radial-gradient(ellipse 70% 120px at 50% 260px,rgba(255,250,210,.22),transparent) top/100% 420px no-repeat,
+ linear-gradient(180deg,#070b29,#18276a) top/100% 260px no-repeat,
+ repeating-linear-gradient(90deg,#1b6a31 0 54px,#175c2a 54px 108px)}
+:root[data-tema=noite] .card{background:var(--card);color:var(--txt)}
+:root[data-tema=noite] #s-names::before{content:"";position:absolute;left:18px;top:calc(14px + env(safe-area-inset-top));width:36px;height:36px;border-radius:50%;background:#fff6c8;box-shadow:0 0 0 9px rgba(255,246,200,.18),0 0 34px 6px rgba(255,246,200,.45)}
+:root[data-tema=noite] .tgb,:root[data-tema=noite] .cred button,:root[data-tema=noite] .instTop{background:#2c2a6e;color:var(--txt);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+:root[data-tema=noite] .ghost,:root[data-tema=noite] .pl button,:root[data-tema=noite] .chip,:root[data-tema=noite] .seg button,
+:root[data-tema=noite] .rtabs button,:root[data-tema=noite] .rsub button,:root[data-tema=noite] .pill,:root[data-tema=noite] #quit,
+:root[data-tema=noite] .rank li{background:#2c2a6e;color:var(--txt)}
+:root[data-tema=noite] .seg button[aria-pressed=true],:root[data-tema=noite] .chip[aria-pressed=true],
+:root[data-tema=noite] #rkMode button[aria-pressed=true],:root[data-tema=noite] #rkPer button[aria-pressed=true]{color:#fff}
+:root[data-tema=noite] .seg button[aria-pressed=true]{background:#06b67a}
+:root[data-tema=noite] #lvl button:nth-child(2)[aria-pressed=true]{background:#ff4d6d}
+:root[data-tema=noite] .chip[aria-pressed=true]{background:#ff4d6d}
+:root[data-tema=noite] .grp:nth-child(2) .chip[aria-pressed=true]{background:#3a86ff}
+:root[data-tema=noite] .grp:nth-child(3) .chip[aria-pressed=true]{background:#06b67a}
+:root[data-tema=noite] .grp:nth-child(4) .chip[aria-pressed=true]{background:#9b5de5}
+:root[data-tema=noite] #rkMode button:nth-child(1)[aria-pressed=true]{background:#06b67a}
+:root[data-tema=noite] #rkMode button:nth-child(2)[aria-pressed=true]{background:#ff4d6d}
+:root[data-tema=noite] .rtabs button[aria-pressed=true]{background:#ffd23f;color:#1d1a4f}
+:root[data-tema=noite] .rank li.first{background:#ffd23f;color:#1d1a4f}
+:root[data-tema=noite] .pl input{background:#15133d;color:var(--txt)}
+:root[data-tema=noite] .pl input::placeholder{color:#9d99c9}
+:root[data-tema=noite] .grp{background:#19174a}
+:root[data-tema=noite] .gh button,:root[data-tema=noite] #pinfo,:root[data-tema=noite] .ask{color:var(--txt)}
+:root[data-tema=noite] .hist li,:root[data-tema=noite] .bonus{background:#3a3315;color:var(--txt)}
+:root[data-tema=noite] .bonus b{color:#ffa94d}
+:root[data-tema=noite] .main:disabled{background:#3a3766;color:#9d99c9;border-color:#4b4888;box-shadow:0 6px 0 #4b4888}
+:root[data-tema=noite] .bar,:root[data-tema=noite] .clock{background:#15133d}
+:root[data-tema=noite] .clues li{background:#3f3610}
+:root[data-tema=noite] .clues li:nth-child(2){background:#10354d}
+:root[data-tema=noite] .clues li:nth-child(3){background:#2e2463}
+:root[data-tema=noite] .clues li.ex{background:#12402c}
+:root[data-tema=noite] .sabia{background:#13314a}
+:root[data-tema=noite] .sabia b{color:#7fb6ff}
+:root[data-tema=noite] .opts button:not(.ok):not(.bad){filter:brightness(.9) saturate(.9)}
+:root[data-tema=noite] #shield{border-radius:50%;background:radial-gradient(closest-side,rgba(255,248,214,.9),rgba(255,248,214,.45) 65%,transparent)}
+:root[data-tema=noite] .miss svg{background:radial-gradient(closest-side,#fff6d6,#fff6d6 70%,transparent)}
+:root[data-tema=noite] #s-turn .card{background:#2a2560}
+:root[data-tema=noite] #s-turn h2{color:#6aa5ff}
+:root[data-tema=noite] .stars .off{color:#3d3a85;text-shadow:none}
+:root[data-tema=noite] .nmErr{color:#ff6b7a}
+</style>
+<div class="cf" id="cf" aria-hidden="true"></div>
+<script>
+{
+const SITE="https://adivinhe-o-time.netlify.app";
+const R="#d8131b",K="#111",W="#fff",B="#1b4fa8",N="#14285a",S="#6cb4ee",G="#00843d",DG="#006437",Y="#f5c400",O="#f29100",GR="#7a1f2b",P="#5b2a86",CL="#7a263a",GD="#c9a227",AZ="#0d80bf",PK="#f7b5cd",GY="#8a8d91",BG="#a50044",BB="#004d98",LG="#5d9741";
+const GROUPS={sam:"América do Sul",nam:"América do Norte",eur:"Europa",out:"Ásia, África e Oceania"};
+const L={br:["Brasil","Brasil","sam"],ar:["Argentina","Argentina","sam"],sa:["Uruguai, Chile e outros","","sam"],mx:["México","México","nam"],us:["EUA e Canadá","","nam"],en:["Inglaterra","Inglaterra","eur"],es:["Espanha","Espanha","eur"],it:["Itália","Itália","eur"],de:["Alemanha","Alemanha","eur"],fr:["França","França","eur"],pt:["Portugal","Portugal","eur"],eu:["Outros países da Europa","","eur"],as:["Ásia e Oceania","","out"],af:["África","","out"]};
+// [nome, liga, nível, padrão, cores, cidade, cores em texto, pista, pista difícil, país]
+const D=[
+["Flamengo","br",1,"h",[R,K],"Rio de Janeiro (RJ)","Vermelho e preto","Mascote: Urubu","Estádio: Maracanã"],
+["Fluminense","br",1,"v",[GR,W,DG],"Rio de Janeiro (RJ)","Grená, branco e verde","Apelido: Tricolor das Laranjeiras","Sede: Laranjeiras"],
+["Vasco","br",1,"d",[K,W],"Rio de Janeiro (RJ)","Preto e branco","Apelido: Gigante da Colina","Estádio: São Januário"],
+["Botafogo","br",1,"v",[K,W],"Rio de Janeiro (RJ)","Preto e branco","Apelido: Glorioso","Estádio: Nilton Santos"],
+["Corinthians","br",1,"solid",[W,K],"São Paulo (SP)","Branco e preto","Apelido: Timão","Estádio: Neo Química Arena"],
+["Palmeiras","br",1,"solid",[DG,W],"São Paulo (SP)","Verde e branco","Mascote: Porco","Estádio: Allianz Parque"],
+["São Paulo","br",1,"band",[W,R,K],"São Paulo (SP)","Branco, vermelho e preto","Apelido: Tricolor Paulista","Estádio: Morumbi"],
+["Santos","br",1,"solid",[W,K],"Santos (SP)","Branco e preto","Mascote: Baleia","Estádio: Vila Belmiro"],
+["Grêmio","br",1,"v",[AZ,K,W],"Porto Alegre (RS)","Azul, preto e branco","Apelido: Imortal Tricolor","Estádio no bairro Humaitá"],
+["Internacional","br",1,"solid",[R,W],"Porto Alegre (RS)","Vermelho e branco","Mascote: Saci","Estádio: Beira-Rio"],
+["Cruzeiro","br",1,"solid",[B,W],"Belo Horizonte (MG)","Azul e branco","Mascote: Raposa","Estádio: Mineirão"],
+["Atlético-MG","br",1,"v",[K,W],"Belo Horizonte (MG)","Preto e branco","Mascote: Galo","Estádio: Arena MRV"],
+["Bahia","br",2,"band",[W,B,R],"Salvador (BA)","Branco, azul e vermelho","Apelido: Esquadrão de Aço","Estádio: Arena Fonte Nova"],
+["Vitória","br",2,"h",[R,K],"Salvador (BA)","Vermelho e preto","Apelido: Leão da Barra","Estádio: Barradão"],
+["Athletico-PR","br",2,"h",[R,K],"Curitiba (PR)","Vermelho e preto","Apelido: Furacão","Estádio: Arena da Baixada"],
+["Coritiba","br",2,"h",[W,DG],"Curitiba (PR)","Branco e verde","Apelido: Coxa","Estádio: Couto Pereira"],
+["Fortaleza","br",2,"h",[R,B,W],"Fortaleza (CE)","Vermelho, azul e branco","Apelido: Leão do Pici","Estádio: Castelão"],
+["Ceará","br",2,"v",[K,W],"Fortaleza (CE)","Preto e branco","Apelido: Vovô","Estádio: Castelão"],
+["Sport","br",2,"h",[R,K],"Recife (PE)","Vermelho e preto","Apelido: Leão da Ilha","Estádio: Ilha do Retiro"],
+["Juventude","br",2,"v",[G,W],"Caxias do Sul (RS)","Verde e branco","Apelido: Ju","Estádio: Alfredo Jaconi"],
+["Caxias","br",3,"v",[GR,W],"Caxias do Sul (RS)","Grená e branco","Apelido: Grená","Estádio: Centenário"],
+["Chapecoense","br",2,"solid",[G,W],"Chapecó (SC)","Verde e branco","Apelido: Chape","Estádio: Arena Condá"],
+["Goiás","br",2,"solid",[DG,W],"Goiânia (GO)","Verde e branco","Apelido: Esmeraldino","Estádio: Serrinha"],
+["Bragantino","br",2,"solid",[W,R],"Bragança Paulista (SP)","Branco e vermelho","Apelido: Massa Bruta","Estádio: Nabi Abi Chedid"],
+["América-MG","br",2,"h",[G,K],"Belo Horizonte (MG)","Verde e preto","Mascote: Coelho","Estádio: Independência"],
+["Criciúma","br",2,"v",[Y,K,W],"Criciúma (SC)","Amarelo, preto e branco","Mascote: Tigre","Estádio: Heriberto Hülse"],
+["Paysandu","br",2,"v",[S,W],"Belém (PA)","Azul-celeste e branco","Apelido: Papão da Curuzu","Estádio: Curuzu"],
+["Remo","br",2,"solid",[N,W],"Belém (PA)","Azul-marinho e branco","Apelido: Leão Azul","Estádio: Baenão"],
+["Náutico","br",2,"v",[R,W],"Recife (PE)","Vermelho e branco","Mascote: Timbu","Estádio: Aflitos"],
+["Ponte Preta","br",2,"band",[W,K],"Campinas (SP)","Branco e preto","Mascote: Macaca","Estádio: Moisés Lucarelli"],
+["Guarani","br",2,"solid",[G,W],"Campinas (SP)","Verde e branco","Apelido: Bugre","Estádio: Brinco de Ouro"],
+["Boca Juniors","ar",1,"band",[N,Y],"Buenos Aires","Azul e amarelo","Apelido: Xeneize","Estádio: La Bombonera"],
+["River Plate","ar",1,"d",[W,R],"Buenos Aires","Branco e vermelho","Apelido: Millonarios","Estádio: Monumental"],
+["Racing","ar",2,"v",[S,W],"Avellaneda","Azul-celeste e branco","Apelido: La Academia","Estádio: El Cilindro"],
+["Independiente","ar",2,"solid",[R,W],"Avellaneda","Vermelho","Apelido: Rei de Copas","Estádio: Libertadores de América"],
+["San Lorenzo","ar",2,"v",[N,GR],"Buenos Aires","Azul e grená","Apelido: Ciclón","Estádio: Nuevo Gasómetro"],
+["Estudiantes","ar",2,"v",[R,W],"La Plata","Vermelho e branco","Apelido: Pincharratas","Estádio: Jorge Luis Hirschi"],
+["Vélez Sarsfield","ar",2,"vee",[W,B],"Buenos Aires","Branco e azul","Apelido: El Fortín","Estádio: José Amalfitani"],
+["Newell's Old Boys","ar",2,"half",[R,K],"Rosário","Vermelho e preto","Apelido: La Lepra","Estádio: Marcelo Bielsa"],
+["Rosario Central","ar",2,"v",[B,Y],"Rosário","Azul e amarelo","Apelido: Canalla","Estádio: Gigante de Arroyito"],
+["Peñarol","sa",1,"v",[Y,K],"Montevidéu","Amarelo e preto","Apelido: Carboneros","Estádio: Campeón del Siglo","Uruguai"],
+["Nacional","sa",2,"solid",[W,B],"Montevidéu","Branco, azul e vermelho","Apelido: Bolso","Estádio: Gran Parque Central","Uruguai"],
+["Colo-Colo","sa",1,"solid",[W,K],"Santiago","Branco e preto","Apelido: Cacique","Estádio: Monumental David Arellano","Chile"],
+["Universidad de Chile","sa",2,"solid",[B,R],"Santiago","Azul","Apelido: La U","Estádio: Nacional","Chile"],
+["Atlético Nacional","sa",2,"v",[G,W],"Medellín","Verde e branco","Apelido: Verdolaga","Estádio: Atanasio Girardot","Colômbia"],
+["Millonarios","sa",3,"solid",[B,W],"Bogotá","Azul e branco","Apelido: Embaixadores","Estádio: El Campín","Colômbia"],
+["LDU Quito","sa",2,"solid",[W,N],"Quito","Branco","Apelido: Albos","Estádio: Casa Blanca","Equador"],
+["Olimpia","sa",2,"band",[W,K],"Assunção","Branco e preto","Apelido: Decano","Estádio: Manuel Ferreira","Paraguai"],
+["Club América","mx",1,"solid",[Y,N],"Cidade do México","Amarelo e azul","Mascote: Águia","Estádio: Azteca (hoje chamado Banorte)"],
+["Chivas","mx",1,"v",[R,W],"Guadalajara","Vermelho, branco e azul","Apelido: Rebaño Sagrado","Estádio: Akron"],
+["Cruz Azul","mx",2,"solid",[B,W],"Cidade do México","Azul e branco","Apelido: La Máquina","Nasceu numa fábrica de cimento"],
+["Pumas UNAM","mx",2,"solid",[N,GD],"Cidade do México","Azul e dourado","Mascote: Puma","Estádio: Olímpico Universitário"],
+["Tigres UANL","mx",2,"solid",[Y,N],"Monterrey","Amarelo e azul","Apelido: Felinos","Estádio: El Volcán"],
+["Monterrey","mx",2,"v",[N,W],"Monterrey","Azul-marinho e branco","Apelido: Rayados","Estádio: BBVA"],
+["Inter Miami","us",1,"solid",[PK,K],"Miami","Rosa e preto","Pista: Time do Messi","Um ex-jogador inglês famoso é dono do time","EUA"],
+["LA Galaxy","us",2,"solid",[W,N],"Los Angeles","Branco, azul-marinho e dourado","Pista: Beckham jogou lá","Estádio em Carson","EUA"],
+["LAFC","us",2,"solid",[K,GD],"Los Angeles","Preto e dourado","Apelido: Black & Gold","Estádio: BMO Stadium","EUA"],
+["Seattle Sounders","us",3,"solid",[LG,N],"Seattle","Verde e azul","Pista: Campeão da Concacaf 2022","Estádio: Lumen Field","EUA"],
+["Toronto FC","us",3,"solid",[R,GY],"Toronto","Vermelho e cinza","Apelido: The Reds","Estádio: BMO Field","Canadá"],
+["New York Red Bulls","us",3,"solid",[W,R],"Nova York","Branco e vermelho","Mascote: Touro","Estádio em Harrison (Nova Jersey)","EUA"],
+["Manchester United","en",1,"solid",[R,W],"Manchester","Vermelho","Apelido: Diabos Vermelhos","Estádio: Old Trafford"],
+["Manchester City","en",1,"solid",[S,W],"Manchester","Azul-celeste","Apelido: Citizens","Estádio: Etihad"],
+["Liverpool","en",1,"solid",[R,W],"Liverpool","Vermelho","Apelido: Reds","Estádio: Anfield"],
+["Chelsea","en",1,"solid",[B,W],"Londres","Azul","Apelido: Blues","Estádio: Stamford Bridge"],
+["Arsenal","en",1,"solid",[R,W],"Londres","Vermelho e branco","Apelido: Gunners (Canhoneiros)","Estádio: Emirates"],
+["Tottenham","en",2,"solid",[W,N],"Londres","Branco e azul-marinho","Apelido: Spurs","Símbolo: um galo em cima de uma bola"],
+["Newcastle","en",2,"v",[K,W],"Newcastle","Preto e branco","Apelido: Magpies (Pegas)","Estádio: St James' Park"],
+["Aston Villa","en",2,"solid",[CL,S],"Birmingham","Grená e azul-celeste","Apelido: Villans","Estádio: Villa Park"],
+["West Ham","en",2,"solid",[CL,S],"Londres","Grená e azul-celeste","Apelido: Hammers (Martelos)","Estádio: London Stadium"],
+["Everton","en",2,"solid",[B,W],"Liverpool","Azul e branco","Apelido: Toffees","Estádio novo na beira do rio Mersey"],
+["Leeds United","en",2,"solid",[W,Y],"Leeds","Branco","Apelido: Whites","Estádio: Elland Road"],
+["Wolverhampton","en",2,"solid",[O,K],"Wolverhampton","Dourado e preto","Mascote: Lobo","Estádio: Molineux"],
+["Brighton","en",2,"v",[B,W],"Brighton","Azul e branco","Mascote: Gaivota","Estádio: Amex"],
+["Real Madrid","es",1,"solid",[W,GD],"Madri","Branco","Apelido: Merengues","Estádio: Santiago Bernabéu"],
+["Barcelona","es",1,"v",[BG,BB],"Barcelona","Azul e grená","Apelido: Barça","Estádio: Camp Nou"],
+["Atlético de Madrid","es",1,"v",[R,W],"Madri","Vermelho e branco","Apelido: Colchoneros","Estádio: Metropolitano"],
+["Athletic Bilbao","es",2,"v",[R,W],"Bilbao","Vermelho e branco","Mascote: Leão","Estádio: San Mamés"],
+["Sevilla","es",2,"solid",[W,R],"Sevilha","Branco e vermelho","Apelido: Sevillistas","Estádio: Sánchez-Pizjuán"],
+["Real Betis","es",2,"v",[G,W],"Sevilha","Verde e branco","Apelido: Verdiblancos","Estádio: Benito Villamarín"],
+["Valencia","es",2,"solid",[W,K],"Valência","Branco e preto","Mascote: Morcego","Estádio: Mestalla"],
+["Villarreal","es",2,"solid",[Y,B],"Vila-real","Amarelo","Apelido: Submarino Amarelo","Estádio: La Cerámica"],
+["Real Sociedad","es",2,"v",[B,W],"San Sebastián","Azul e branco","Apelido: Txuri-urdin","Estádio: Anoeta (hoje chamado Reale Arena)"],
+["Celta de Vigo","es",2,"solid",[S,W],"Vigo","Azul-celeste","Apelido: Celestes","Estádio: Balaídos"],
+["Juventus","it",1,"v",[K,W],"Turim","Preto e branco","Apelido: Velha Senhora","Estádio: Allianz Stadium"],
+["Milan","it",1,"v",[R,K],"Milão","Vermelho e preto","Apelido: Rossoneri","Estádio: San Siro"],
+["Inter de Milão","it",1,"v",[B,K],"Milão","Azul e preto","Apelido: Nerazzurri","Estádio: San Siro"],
+["Roma","it",2,"solid",[GR,"#f0bc42"],"Roma","Grená e amarelo","Mascote: Loba","Estádio: Olímpico de Roma"],
+["Lazio","it",2,"solid",[S,W],"Roma","Azul-celeste e branco","Mascote: Águia","Estádio: Olímpico de Roma"],
+["Napoli","it",2,"solid",[AZ,W],"Nápoles","Azul-celeste","Apelido: Partenopei","Estádio: Diego Armando Maradona"],
+["Fiorentina","it",2,"solid",[P,W],"Florença","Roxo","Apelido: Viola","Estádio: Artemio Franchi"],
+["Atalanta","it",2,"v",[B,K],"Bérgamo","Azul e preto","Apelido: La Dea (A Deusa)","Estádio em Bérgamo"],
+["Torino","it",2,"solid",[GR,W],"Turim","Grená","Mascote: Touro","Rival da Juventus no Dérbi de Turim"],
+["Bologna","it",2,"v",[R,N],"Bolonha","Vermelho e azul","Apelido: Rossoblù","Estádio: Renato Dall'Ara"],
+["Bayern de Munique","de",1,"solid",[R,W],"Munique","Vermelho e branco","Apelido: Bávaros","Estádio: Allianz Arena"],
+["Borussia Dortmund","de",1,"solid",[Y,K],"Dortmund","Amarelo e preto","Apelido: Aurinegros","Estádio: Signal Iduna Park"],
+["Bayer Leverkusen","de",2,"half",[R,K],"Leverkusen","Vermelho e preto","Apelido: Aspirinas","Criado pelos funcionários de uma fábrica de remédios"],
+["RB Leipzig","de",2,"solid",[W,R],"Leipzig","Branco e vermelho","Mascote: Touro Vermelho","Estádio recebeu jogos da Copa de 2006"],
+["Schalke 04","de",2,"solid",[B,W],"Gelsenkirchen","Azul e branco","Apelido: Mineiros","Estádio: Veltins-Arena"],
+["Borussia M'gladbach","de",2,"band",[W,K,G],"Mönchengladbach","Branco, preto e verde","Apelido: Potros","Grande rival do Colônia"],
+["Eintracht Frankfurt","de",2,"solid",[K,R],"Frankfurt","Preto, vermelho e branco","Mascote: Águia","Estádio: Deutsche Bank Park"],
+["Werder Bremen","de",2,"solid",[G,W],"Bremen","Verde e branco","Pista: Cidade dos Músicos de Bremen","Estádio: Weserstadion"],
+["Stuttgart","de",2,"band",[W,R],"Stuttgart","Branco e vermelho","Apelido: Suábios","Estádio: MHPArena"],
+["Hamburgo","de",2,"solid",[W,B],"Hamburgo","Azul, branco e preto","Apelido: Dinossauro","Estádio: Volksparkstadion"],
+["PSG","fr",1,"vc",[N,R,W],"Paris","Azul-marinho, vermelho e branco","Apelido: Parisienses","Estádio: Parc des Princes"],
+["Olympique de Marseille","fr",2,"solid",[W,S],"Marselha","Branco e azul-celeste","Pista: 1º francês campeão da Champions (1993)","Estádio: Vélodrome"],
+["Lyon","fr",2,"solid",[W,B],"Lyon","Branco, vermelho e azul","Apelido: Les Gones","Estádio: Groupama Stadium"],
+["Monaco","fr",2,"dh",[R,W],"Mônaco","Vermelho e branco","Apelido: Monegascos","Estádio: Louis II"],
+["Lille","fr",2,"solid",[R,N],"Lille","Vermelho","Mascote: Buldogue","Estádio: Pierre-Mauroy"],
+["Saint-Étienne","fr",2,"solid",[G,W],"Saint-Étienne","Verde","Apelido: Les Verts (Os Verdes)","Estádio: Geoffroy-Guichard"],
+["Nantes","fr",2,"solid",[Y,G],"Nantes","Amarelo e verde","Apelido: Canários","Estádio: La Beaujoire"],
+["Lens","fr",2,"solid",[R,Y],"Lens","Vermelho e amarelo","Apelido: Sang et Or (Sangue e Ouro)","Estádio: Bollaert-Delelis"],
+["Benfica","pt",1,"solid",[R,W],"Lisboa","Vermelho e branco","Mascote: Águia","Estádio da Luz"],
+["Porto","pt",1,"v",[B,W],"Porto","Azul e branco","Mascote: Dragão","Estádio do Dragão"],
+["Sporting","pt",1,"h",[G,W],"Lisboa","Verde e branco","Mascote: Leão","Estádio: José Alvalade"],
+["Braga","pt",2,"solid",[R,W],"Braga","Vermelho e branco","Apelido: Arsenalistas","Estádio construído numa pedreira"],
+["Vitória de Guimarães","pt",2,"solid",[W,K],"Guimarães","Branco e preto","Apelido: Conquistadores","Estádio: D. Afonso Henriques"],
+["Ajax","eu",1,"vc",[W,R],"Amsterdã","Branco e vermelho","Apelido: Filhos dos Deuses","Estádio leva o nome de um craque holandês dos anos 70","Holanda"],
+["PSV","eu",2,"v",[R,W],"Eindhoven","Vermelho e branco","Apelido: Camponeses","Estádio leva o nome de uma marca de eletrônicos","Holanda"],
+["Feyenoord","eu",2,"half",[R,W],"Roterdã","Vermelho e branco","Pista: Grande rival do Ajax","Estádio: De Kuip","Holanda"],
+["Celtic","eu",1,"h",[G,W],"Glasgow","Verde e branco","Apelido: Bhoys","Grande rival do Rangers","Escócia"],
+["Rangers","eu",2,"solid",[B,W],"Glasgow","Azul","Apelido: Gers","Grande rival do Celtic","Escócia"],
+["Galatasaray","eu",1,"half",["#fdb912","#a90432"],"Istambul","Amarelo e vermelho","Mascote: Leão","Único time turco campeão de um torneio europeu","Turquia"],
+["Fenerbahçe","eu",2,"v",[Y,N],"Istambul","Amarelo e azul-marinho","Apelido: Canários Amarelos","Estádio: Şükrü Saracoğlu","Turquia"],
+["Beşiktaş","eu",2,"solid",[K,W],"Istambul","Preto e branco","Apelido: Águias Negras","Estádio à beira do Bósforo","Turquia"],
+["Al-Hilal","as",1,"solid",[B,W],"Riad","Azul e branco","Apelido: O Líder","Maior campeão da Champions da Ásia","Arábia Saudita"],
+["Al-Nassr","as",1,"solid",[Y,B],"Riad","Amarelo e azul","Pista: Time do Cristiano Ronaldo","Apelido: O Global","Arábia Saudita"],
+["Al-Ittihad","as",2,"v",[Y,K],"Jidá","Amarelo e preto","Mascote: Tigre","Estádio: Joia Brilhante","Arábia Saudita"],
+["Al-Ahli Saudi","as",2,"solid",[G,W],"Jidá","Verde e branco","Pista: Tem o mesmo nome de um grande time do Egito","Grande rival do Al-Ittihad na mesma cidade","Arábia Saudita"],
+["Urawa Reds","as",2,"solid",[R,W],"Saitama","Vermelho","Apelido: Reds","Estádio recebeu a semifinal da Copa de 2002","Japão"],
+["Kashima Antlers","as",3,"solid",[GR,N],"Kashima","Grená","Mascote: Veado","Um ídolo do Flamengo ajudou a criar o time","Japão"],
+["Melbourne Victory","as",3,"vee",[N,W],"Melbourne","Azul-marinho e branco","Pista: Um V grande no peito","Estádio: AAMI Park","Austrália"],
+["Al-Ahly","af",1,"solid",[R,W],"Cairo","Vermelho e branco","Apelido: Clube do Século da África","Maior campeão da Champions da África","Egito"],
+["Zamalek","af",2,"band",[W,R,W,R],"Cairo","Branco e vermelho","Apelido: Cavaleiros Brancos","Divide a cidade com o maior campeão da África","Egito"],
+["Kaizer Chiefs","af",2,"solid",[Y,K],"Joanesburgo","Amarelo e preto","Apelido: Amakhosi","Estádio: Soccer City","África do Sul"],
+["Orlando Pirates","af",2,"solid",[K,W],"Joanesburgo","Preto e branco","Apelido: Piratas","Estádio: Orlando Stadium","África do Sul"],
+["Raja Casablanca","af",3,"solid",[G,W],"Casablanca","Verde e branco","Apelido: Águias Verdes","Grande rival do Wydad","Marrocos"],
+["Wydad","af",3,"solid",[R,W],"Casablanca","Vermelho","Apelido: Os Vermelhos","Grande rival do Raja","Marrocos"],
+["Portuguesa","br",2,"half",[R,G],"São Paulo (SP)","Vermelho e verde","Apelido: Lusa","Estádio: Canindé"],
+["Santa Cruz","br",2,"h",[K,W,R],"Recife (PE)","Preto, branco e vermelho","Apelido: Cobra Coral","Estádio: Arruda"],
+["Paraná Clube","br",3,"v",[B,R,W],"Curitiba (PR)","Azul, vermelho e branco","Apelido: Tricolor da Vila","Estádio: Vila Capanema"],
+["Figueirense","br",2,"v",[K,W],"Florianópolis (SC)","Preto e branco","Apelido: Furacão do Estreito","Estádio: Orlando Scarpelli"],
+["Avaí","br",2,"h",[B,W],"Florianópolis (SC)","Azul e branco","Apelido: Leão da Ilha","Estádio: Ressacada"],
+["Joinville","br",3,"v",[R,K,W],"Joinville (SC)","Vermelho, preto e branco","Apelido: JEC","Estádio: Arena Joinville"],
+["Brasil de Pelotas","br",3,"v",[R,K],"Pelotas (RS)","Vermelho e preto","Apelido: Xavante","Estádio: Bento Freitas"],
+["Sunderland","en",2,"v",[R,W],"Sunderland","Vermelho e branco","Apelido: Black Cats (Gatos Pretos)","Estádio: Stadium of Light"],
+["Sheffield Wednesday","en",3,"v",[B,W],"Sheffield","Azul e branco","Apelido: Owls (Corujas)","Estádio: Hillsborough"],
+["Derby County","en",3,"solid",[W,K],"Derby","Branco e preto","Apelido: Rams (Carneiros)","Estádio: Pride Park"],
+["Nottingham Forest","en",2,"solid",[R,W],"Nottingham","Vermelho","Pista: Tem uma árvore no símbolo","Estádio: City Ground"],
+["Deportivo La Coruña","es",2,"v",[B,W],"La Coruña","Azul e branco","Apelido: Depor","Estádio: Riazor"],
+["Real Zaragoza","es",3,"solid",[W,B],"Saragoça","Branco e azul","Apelido: Maños","Estádio: La Romareda"],
+["Málaga","es",3,"v",[S,W],"Málaga","Azul-celeste e branco","Apelido: Boquerones","Estádio: La Rosaleda"],
+["Sampdoria","it",2,"band",[B,W,R,K,W],"Gênova","Azul com faixas branca, vermelha e preta","Apelido: Blucerchiati","Divide o estádio Luigi Ferraris com o Genoa"],
+["Genoa","it",2,"half",[CL,N],"Gênova","Vermelho e azul","Apelido: Grifone","Clube de futebol mais antigo da Itália"],
+["Palermo","it",3,"solid",[PK,K],"Palermo","Rosa e preto","Apelido: Rosanero","Estádio: Renzo Barbera"],
+["Bari","it",3,"v",[R,W],"Bari","Vermelho e branco","Apelido: Galletti (Galos)","Estádio: San Nicola"],
+["Kaiserslautern","de",2,"solid",[R,W],"Kaiserslautern","Vermelho e branco","Apelido: Diabos Vermelhos","Estádio: Fritz Walter"],
+["Hertha Berlim","de",2,"h",[B,W],"Berlim","Azul e branco","Apelido: A Velha Senhora","Estádio Olímpico de Berlim"],
+["1860 Munique","de",3,"solid",[S,W],"Munique","Azul-celeste e branco","Apelido: Leões","Já dividiu a Allianz Arena com o Bayern"],
+["Nürnberg","de",3,"solid",[GR,K],"Nuremberg","Vermelho e preto","Apelido: O Clube","Estádio: Max-Morlock"],
+["Bordeaux","fr",2,"solid",[N,W],"Bordeaux","Azul-marinho e branco","Apelido: Girondins","Estádio: Matmut Atlantique"],
+["Sochaux","fr",3,"solid",[Y,B],"Montbéliard","Amarelo e azul","Apelido: Leõezinhos","Clube criado pela fábrica de carros Peugeot"],
+["Boavista","pt",2,"check",[K,W],"Porto","Preto e branco (xadrez)","Apelido: Panteras","Estádio do Bessa"],
+["Belenenses","pt",3,"solid",[B,W],"Lisboa","Azul","Apelido: Pastéis","Estádio do Restelo"],
+["Vila Nova","br",3,"solid",[R,W],"Goiânia (GO)","Vermelho e branco","Apelido: Tigrão","Estádio: OBA"],
+["Atlético-GO","br",2,"h",[R,K],"Goiânia (GO)","Vermelho e preto","Apelido: Dragão","Estádio: Antônio Accioly"],
+["CRB","br",3,"h",[R,W],"Maceió (AL)","Vermelho e branco","Apelido: Galo da Praia","Estádio: Rei Pelé"],
+["CSA","br",3,"h",[B,W],"Maceió (AL)","Azul e branco","Apelido: Azulão","Grande rival do CRB"],
+["ABC","br",3,"solid",[W,K],"Natal (RN)","Branco e preto","Mascote: Elefante","Estádio: Frasqueirão"],
+["Botafogo-SP","br",3,"v",[R,K,W],"Ribeirão Preto (SP)","Vermelho, preto e branco","Mascote: Pantera","Estádio: Santa Cruz"],
+["Mirassol","br",2,"solid",[Y,G],"Mirassol (SP)","Amarelo e verde","Mascote: Leão","Estádio: Maião"],
+["Novorizontino","br",3,"solid",[Y,K],"Novo Horizonte (SP)","Amarelo e preto","Mascote: Tigre","Estádio: Jorge Ismael de Biasi"],
+["Operário-PR","br",3,"v",[K,W],"Ponta Grossa (PR)","Preto e branco","Apelido: Fantasma","Estádio: Germano Krüger"],
+["Londrina","br",3,"solid",[S,W],"Londrina (PR)","Azul-celeste e branco","Mascote: Tubarão","Estádio do Café"],
+["Bangu","br",3,"v",[R,W],"Rio de Janeiro (RJ)","Vermelho e branco","Apelido: Alvirrubro","Estádio: Moça Bonita"],
+["America-RJ","br",3,"solid",[R,W],"Rio de Janeiro (RJ)","Vermelho","Mascote: Diabo","Campeão carioca em 1960"],
+["Sampaio Corrêa","br",3,"v",[Y,G,R],"São Luís (MA)","Amarelo, verde e vermelho","Apelido: Bolívia Querida","Estádio: Castelão de São Luís"],
+["Cuiabá","br",2,"solid",[G,Y],"Cuiabá (MT)","Verde e amarelo","Apelido: Dourado","Estádio: Arena Pantanal"],
+["Lanús","ar",2,"solid",[GR,W],"Lanús","Grená","Apelido: Granate","Estádio: La Fortaleza"],
+["Huracán","ar",3,"solid",[W,R],"Buenos Aires","Branco e vermelho","Apelido: Globo","Estádio: Tomás Adolfo Ducó"],
+["Talleres","ar",3,"v",[N,W],"Córdoba","Azul e branco","Apelido: La T","Estádio: Mario Alberto Kempes"],
+["Argentinos Juniors","ar",2,"solid",[R,W],"Buenos Aires","Vermelho e branco","Apelido: Bicho","Estádio leva o nome do seu maior ídolo"],
+["Banfield","ar",3,"v",[G,W],"Banfield","Verde e branco","Apelido: Taladro","Estádio: Florencio Sola"],
+["Belgrano","ar",3,"solid",[S,W],"Córdoba","Azul-celeste","Apelido: Pirata","Estádio: Gigante de Alberdi"],
+["Cerro Porteño","sa",2,"v",[N,GR],"Assunção","Azul e grená","Apelido: Ciclón","Estádio: La Nueva Olla","Paraguai"],
+["Universidad Católica","sa",3,"band",[W,B],"Santiago","Branco e azul","Apelido: Cruzados","Estádio: San Carlos de Apoquindo","Chile"],
+["Barcelona de Guayaquil","sa",3,"solid",[Y,R],"Guayaquil","Amarelo","Apelido: Ídolo del Astillero","Estádio: Monumental de Guayaquil","Equador"],
+["Independiente del Valle","sa",3,"v",[N,K],"Sangolquí","Azul e preto","Apelido: Matagigantes","Campeão da Copa Sul-Americana em 2019 e 2022","Equador"],
+["Alianza Lima","sa",2,"v",[N,W],"Lima","Azul e branco","Apelido: Íntimos","Estádio: Matute","Peru"],
+["América de Cali","sa",3,"solid",[R,W],"Cali","Vermelho","Apelido: Diablos Rojos","Estádio: Pascual Guerrero","Colômbia"],
+["Bolívar","sa",3,"solid",[S,W],"La Paz","Azul-celeste","Apelido: La Academia","Joga na altitude de La Paz","Bolívia"],
+["The Strongest","sa",3,"v",[Y,K],"La Paz","Amarelo e preto","Mascote: Tigre","Grande rival do Bolívar","Bolívia"],
+["Toluca","mx",2,"solid",[R,W],"Toluca","Vermelho","Apelido: Diablos Rojos","Estádio: Nemesio Díez"],
+["Santos Laguna","mx",3,"v",[G,W],"Torreón","Verde e branco","Apelido: Guerreros","Estádio: Corona"],
+["León","mx",3,"solid",[G,W],"León","Verde","Apelido: La Fiera","Estádio: Nou Camp de León"],
+["Pachuca","mx",3,"v",[N,W],"Pachuca","Azul-marinho e branco","Apelido: Tuzos","Clube de futebol mais antigo do México"],
+["Atlanta United","us",3,"v",[R,K],"Atlanta","Vermelho e preto","Apelido: Five Stripes","Estádio: Mercedes-Benz Stadium","EUA"],
+["Portland Timbers","us",3,"solid",[DG,GD],"Portland","Verde e dourado","Mascote: Lenhador","Estádio: Providence Park","EUA"],
+["Vancouver Whitecaps","us",3,"solid",[W,N],"Vancouver","Branco e azul","Apelido: Whitecaps","Estádio: BC Place","Canadá"],
+["New York City FC","us",3,"solid",[S,N],"Nova York","Azul-celeste","Apelido: NYCFC","Já jogou no estádio dos Yankees","EUA"],
+["Leicester","en",2,"solid",[B,W],"Leicester","Azul","Apelido: Foxes (Raposas)","Estádio: King Power"],
+["Crystal Palace","en",2,"v",[R,B],"Londres","Vermelho e azul","Apelido: Eagles (Águias)","Estádio: Selhurst Park"],
+["Fulham","en",2,"solid",[W,K],"Londres","Branco e preto","Apelido: Cottagers","Estádio: Craven Cottage"],
+["Southampton","en",2,"v",[R,W],"Southampton","Vermelho e branco","Apelido: Saints (Santos)","Estádio: St Mary's"],
+["Bournemouth","en",3,"v",[R,K],"Bournemouth","Vermelho e preto","Apelido: Cherries (Cerejas)","Estádio: Vitality"],
+["Ipswich Town","en",3,"solid",[B,W],"Ipswich","Azul e branco","Apelido: Tractor Boys","Estádio: Portman Road"],
+["Blackburn Rovers","en",3,"half",[B,W],"Blackburn","Azul e branco","Apelido: Rovers","Estádio: Ewood Park"],
+["Espanyol","es",2,"v",[B,W],"Barcelona","Azul e branco","Apelido: Periquitos","Rival do Barça na mesma cidade"],
+["Osasuna","es",3,"solid",[R,N],"Pamplona","Vermelho","Apelido: Rojillos","Estádio: El Sadar"],
+["Rayo Vallecano","es",3,"d",[W,R],"Madri","Branco com faixa vermelha","Apelido: Franjirrojos","Estádio: Vallecas"],
+["Las Palmas","es",3,"solid",[Y,B],"Las Palmas","Amarelo e azul","Apelido: Amarillos","Clube das Ilhas Canárias"],
+["Mallorca","es",2,"solid",[R,K],"Palma de Maiorca","Vermelho e preto","Apelido: Bermellones","Estádio: Son Moix"],
+["Sporting Gijón","es",3,"v",[R,W],"Gijón","Vermelho e branco","Apelido: Rojiblancos","Estádio: El Molinón"],
+["Udinese","it",2,"v",[K,W],"Údine","Preto e branco","Apelido: Friulani","Estádio: Friuli (hoje chamado Bluenergy Stadium)"],
+["Cagliari","it",3,"half",[R,N],"Cagliari","Vermelho e azul","Apelido: Isolani","Time da ilha da Sardenha"],
+["Verona","it",3,"solid",[Y,B],"Verona","Amarelo e azul","Apelido: Gialloblù","Estádio: Bentegodi"],
+["Lecce","it",3,"v",[Y,R],"Lecce","Amarelo e vermelho","Apelido: Giallorossi","Estádio: Via del Mare"],
+["Parma","it",2,"cross",[W,K],"Parma","Branco com uma cruz preta","Apelido: Crociati","Estádio: Ennio Tardini"],
+["Como","it",3,"solid",[B,W],"Como","Azul","Apelido: Lariani","Cidade à beira de um lago famoso"],
+["Wolfsburg","de",2,"solid",[G,W],"Wolfsburg","Verde e branco","Mascote: Lobo","Clube ligado à fábrica da Volkswagen"],
+["Freiburg","de",3,"solid",[R,K],"Friburgo","Vermelho e preto","Apelido: Breisgau-Brasilianer","Cidade na Floresta Negra"],
+["Mainz 05","de",3,"solid",[R,W],"Mainz","Vermelho e branco","Apelido: Carnavalescos","Klopp foi jogador e técnico do clube"],
+["Colônia","de",3,"band",[W,R],"Colônia","Vermelho e branco","Mascote: Bode","Estádio: RheinEnergieStadion"],
+["St. Pauli","de",3,"solid",["#5a3a22",W],"Hamburgo","Marrom e branco","Apelido: Piratas","Bandeira de caveira pirata é famosa"],
+["Nice","fr",2,"v",[R,K],"Nice","Vermelho e preto","Apelido: Aiglons","Estádio: Allianz Riviera"],
+["Rennes","fr",2,"half",[R,K],"Rennes","Vermelho e preto","Apelido: Rouge et Noir","Estádio: Roazhon Park"],
+["Montpellier","fr",3,"solid",[N,O],"Montpellier","Azul e laranja","Apelido: La Paillade","Estádio: La Mosson"],
+["Strasbourg","fr",3,"solid",[B,W],"Estrasburgo","Azul e branco","Apelido: Racing","Estádio: La Meinau"],
+["Auxerre","fr",3,"solid",[W,B],"Auxerre","Branco e azul","Apelido: AJA","Estádio: Abbé-Deschamps"],
+["Rio Ave","pt",3,"v",[G,W],"Vila do Conde","Verde e branco","Apelido: Vilacondenses","Estádio dos Arcos"],
+["Marítimo","pt",3,"half",[G,R],"Funchal","Verde e vermelho","Apelido: Leões do Almirante Reis","Clube da Ilha da Madeira"],
+["Académica","pt",3,"solid",[K,W],"Coimbra","Preto","Apelido: Briosa","Clube dos estudantes de Coimbra"],
+["Aberdeen","eu",3,"solid",[R,W],"Aberdeen","Vermelho","Apelido: Dons","Estádio: Pittodrie","Escócia"],
+["Trabzonspor","eu",3,"v",[CL,S],"Trabzon","Grená e azul-celeste","Apelido: Tempestade do Mar Negro","Cidade às margens do Mar Negro","Turquia"],
+["Anderlecht","eu",2,"solid",[P,W],"Bruxelas","Roxo e branco","Apelido: Mauves","Maior campeão da Bélgica","Bélgica"],
+["Club Brugge","eu",2,"v",[B,K],"Bruges","Azul e preto","Apelido: Blauw-Zwart","Estádio: Jan Breydel","Bélgica"],
+["Olympiacos","eu",2,"v",[R,W],"Pireu","Vermelho e branco","Apelido: Thrylos (Lenda)","Estádio: Karaiskakis","Grécia"],
+["Panathinaikos","eu",3,"solid",[G,W],"Atenas","Verde e branco","Símbolo: trevo","Vice da Copa dos Campeões em 1971","Grécia"],
+["Estrela Vermelha","eu",2,"v",[R,W],"Belgrado","Vermelho e branco","Apelido: Zvezda","Estádio: Marakana de Belgrado","Sérvia"],
+["Shakhtar Donetsk","eu",2,"v",[O,K],"Donetsk","Laranja e preto","Apelido: Mineiros","Muitos brasileiros jogaram lá","Ucrânia"],
+["Al-Ain","as",3,"solid",[P,W],"Al-Ain","Roxo e branco","Apelido: O Chefe","Joga em uma cidade-oásis","Emirados Árabes"],
+["Al-Sadd","as",3,"solid",[W,K],"Doha","Branco","Apelido: Os Lobos","Xavi jogou e foi técnico do clube","Catar"],
+["Ulsan HD","as",3,"solid",[B,Y],"Ulsan","Azul e amarelo","Mascote: Tigre","Campeão da Champions da Ásia em 2012 e 2020","Coreia do Sul"],
+["Persepolis","as",3,"solid",[R,W],"Teerã","Vermelho","Apelido: Os Vermelhos","Estádio: Azadi","Irã"],
+["Sydney FC","as",3,"solid",[S,N],"Sydney","Azul-celeste","Apelido: Sky Blues","Cidade da famosa Ópera","Austrália"],
+["Vissel Kobe","as",3,"solid",[GR,K],"Kobe","Grená e preto","Apelido: Vissel","Iniesta jogou lá","Japão"],
+["TP Mazembe","af",2,"v",[K,W],"Lubumbashi","Preto e branco","Apelido: Corvos","Primeiro africano finalista do Mundial de Clubes (2010)","RD Congo"],
+["Mamelodi Sundowns","af",2,"band",[Y,B,G],"Pretória","Amarelo, azul e verde","Apelido: Brasileiros","Campeão da Champions da África em 2016","África do Sul"],
+["Enyimba","af",3,"solid",[B,W],"Aba","Azul","Apelido: Elefantes do Povo","Campeão da Champions da África em 2003 e 2004","Nigéria"],
+["Asante Kotoko","af",3,"solid",[R,W],"Kumasi","Vermelho e branco","Mascote: Porco-espinho","Um dos clubes mais famosos de Gana","Gana"],
+["ASEC Mimosas","af",3,"solid",[Y,K],"Abidjan","Amarelo e preto","Apelido: Mimos","Sua escolinha revelou Yaya Touré","Costa do Marfim"],
+["Ferroviária","br",3,"solid",[GR,W],"Araraquara (SP)","Grená","Apelido: Locomotiva","Estádio: Fonte Luminosa"],
+["XV de Piracicaba","br",3,"v",[K,W],"Piracicaba (SP)","Preto e branco","Apelido: Nhô Quim","Estádio: Barão de Serra Negra"],
+["Juventus-SP","br",3,"solid",[GR,W],"São Paulo (SP)","Grená","Apelido: Moleque Travesso","Estádio: Rua Javari"],
+["São Caetano","br",3,"solid",[B,W],"São Caetano do Sul (SP)","Azul e branco","Apelido: Azulão","Vice da Libertadores em 2002"],
+["Santo André","br",3,"v",[B,W],"Santo André (SP)","Azul e branco","Apelido: Ramalhão","Campeão da Copa do Brasil em 2004"],
+["Treze","br",3,"v",[K,W],"Campina Grande (PB)","Preto e branco","Apelido: Galo da Borborema","Grande rival do Campinense"],
+["Campinense","br",3,"h",[R,K],"Campina Grande (PB)","Vermelho e preto","Mascote: Raposa","Grande rival do Treze"],
+["Confiança","br",3,"solid",[B,W],"Aracaju (SE)","Azul e branco","Apelido: Dragão do Bairro Industrial","Estádio: Batistão"],
+["Pelotas","br",3,"v",[B,Y],"Pelotas (RS)","Azul e amarelo","Apelido: Lobão","Estádio: Boca do Lobo"],
+["Brasiliense","br",3,"solid",[Y,G],"Brasília (DF)","Amarelo","Mascote: Jacaré","Vice da Copa do Brasil em 2002"],
+["Burnley","en",3,"solid",[CL,S],"Burnley","Grená e azul-celeste","Apelido: Clarets","Estádio: Turf Moor"],
+["Norwich City","en",3,"solid",[Y,G],"Norwich","Amarelo e verde","Apelido: Canaries (Canários)","Estádio: Carrow Road"],
+["Watford","en",3,"solid",[Y,K],"Watford","Amarelo e preto","Apelido: Hornets (Vespas)","Elton John já foi dono do clube"],
+["Real Valladolid","es",3,"v",[P,W],"Valladolid","Roxo e branco","Apelido: Pucela","Ronaldo Fenômeno já foi dono do clube"],
+["Alavés","es",3,"v",[B,W],"Vitória (País Basco)","Azul e branco","Apelido: Babazorros","Vice da Copa da UEFA em 2001"],
+["Getafe","es",3,"solid",[B,W],"Getafe","Azul","Apelido: Azulones","Estádio: Coliseum"],
+["Sassuolo","it",3,"v",[G,K],"Sassuolo","Verde e preto","Apelido: Neroverdi","Estádio: Mapei Stadium"],
+["Empoli","it",3,"solid",[B,W],"Empoli","Azul","Apelido: Azzurri","Estádio: Carlo Castellani"],
+["Salernitana","it",3,"solid",[GR,W],"Salerno","Grená","Apelido: Granata","Estádio: Arechi"],
+["Hoffenheim","de",3,"solid",[B,W],"Sinsheim","Azul e branco","Apelido: Hoffe","Clube de uma vila pequena que chegou à Bundesliga"],
+["Augsburg","de",3,"band",[W,R,G],"Augsburgo","Vermelho, verde e branco","Apelido: Fuggerstädter","Estádio: WWK Arena"],
+["Union Berlin","de",3,"solid",[R,W],"Berlim","Vermelho e branco","Apelido: Eisernen (Os de Ferro)","Torcedores ajudaram a reformar o estádio"],
+["Toulouse","fr",3,"solid",[P,W],"Toulouse","Roxo","Apelido: Les Violets","Cidade conhecida como Cidade Rosa"],
+["Reims","fr",3,"solid",[R,W],"Reims","Vermelho e branco","Apelido: Rémois","Estádio: Auguste-Delaune"],
+["Le Havre","fr",3,"half",[S,N],"Le Havre","Azul-celeste e azul-marinho","Apelido: HAC","Clube de futebol mais antigo da França"],
+["Estoril","pt",3,"solid",[Y,B],"Estoril","Amarelo e azul","Apelido: Canarinhos","Cidade à beira-mar perto de Lisboa"],
+["Vitória de Setúbal","pt",3,"h",[G,W],"Setúbal","Verde e branco","Apelido: Sadinos","Estádio do Bonfim"],
+["AZ Alkmaar","eu",3,"solid",[R,W],"Alkmaar","Vermelho e branco","Apelido: Kaaskoppen (Cabeças de Queijo)","Estádio: AFAS","Holanda"],
+["Basel","eu",3,"half",[R,B],"Basileia","Vermelho e azul","Apelido: FCB","Estádio: St. Jakob-Park","Suíça"],
+["Zenit","eu",3,"solid",[B,W],"São Petersburgo","Azul, branco e azul-celeste","Pista: Cidade que já foi a capital da Rússia","Estádio: Gazprom Arena","Rússia"],
+["Copenhague","eu",3,"solid",[W,B],"Copenhague","Branco e azul","Apelido: Løverne (Leões)","Estádio: Parken","Dinamarca"],
+["Dinamo Zagreb","eu",3,"solid",[B,W],"Zagreb","Azul","Apelido: Modri (Os Azuis)","Estádio: Maksimir","Croácia"],
+["Dynamo Kiev","eu",2,"solid",[W,B],"Kiev","Branco e azul","Apelido: Bilo-Syni","Estádio Olímpico de Kiev","Ucrânia"],
+["RB Salzburg","eu",3,"solid",[W,R],"Salzburgo","Branco e vermelho","Apelido: Touros","Clube da Red Bull na Áustria","Áustria"],
+["Gimnasia La Plata","ar",3,"band",[W,N],"La Plata","Branco e azul-marinho","Apelido: Lobo","Grande rival do Estudiantes"],
+["Colón","ar",3,"half",[R,K],"Santa Fe","Vermelho e preto","Apelido: Sabalero","Vice da Copa Sul-Americana em 2019"],
+["Arsenal de Sarandí","ar",3,"d",[S,R],"Sarandí","Azul-celeste e vermelho","Apelido: Arse","Campeão da Copa Sul-Americana em 2007"],
+["Universitario","sa",3,"solid",["#efe3c2",GR],"Lima","Creme e grená","Apelido: La U","Estádio: Monumental de Lima","Peru"],
+["Sporting Cristal","sa",3,"solid",[S,W],"Lima","Azul-celeste","Apelido: Cerveceros","Estádio: Alberto Gallardo","Peru"],
+["Junior Barranquilla","sa",3,"v",[R,W],"Barranquilla","Vermelho e branco","Apelido: Tiburón","Estádio: Metropolitano de Barranquilla","Colômbia"],
+["Emelec","sa",3,"solid",[B,W],"Guayaquil","Azul","Apelido: Bombillo","Estádio: George Capwell","Equador"],
+["Atlas","mx",3,"half",[R,K],"Guadalajara","Vermelho e preto","Apelido: Zorros","Grande rival do Chivas"],
+["Necaxa","mx",3,"v",[R,W],"Aguascalientes","Vermelho e branco","Apelido: Rayos","Estádio: Victoria"],
+["Puebla","mx",3,"d",[W,B],"Puebla","Branco com faixa azul","Apelido: La Franja","Estádio: Cuauhtémoc"],
+["Columbus Crew","us",3,"solid",[Y,K],"Columbus","Amarelo e preto","Apelido: Crew","Primeiro estádio só de futebol da MLS","EUA"],
+["Orlando City","us",3,"solid",[P,GD],"Orlando","Roxo","Mascote: Leão","Kaká foi o primeiro grande craque do time","EUA"],
+["Chicago Fire","us",3,"solid",[R,W],"Chicago","Vermelho","Apelido: Fire (Fogo)","Fundado no aniversário do Grande Incêndio de Chicago","EUA"],
+["Jeonbuk Hyundai","as",3,"solid",[G,Y],"Jeonju","Verde","Apelido: Motors","Campeão da Champions da Ásia em 2006 e 2016","Coreia do Sul"],
+["Yokohama F. Marinos","as",3,"band",[B,W,R],"Yokohama","Azul, branco e vermelho","Apelido: Marinos","Estádio recebeu a final da Copa de 2002","Japão"],
+["Simba SC","af",3,"solid",[R,W],"Dar es Salaam","Vermelho e branco","Apelido: Wekundu wa Msimbazi","O nome significa leão em suaíli","Tanzânia"],
+["Hearts of Oak","af",3,"v",[R,Y,B],"Acra","Vermelho, amarelo e azul","Apelido: Phobians","Campeão da Champions da África em 2000","Gana"],
+["Espérance de Tunis","af",3,"v",[R,Y],"Túnis","Vermelho e amarelo","Apelido: Taraji","Estádio: Radès","Tunísia"]
+];
+// títulos e feitos (fatos históricos)
+const TT={"Al-Ahli Saudi": ["Campeão da Champions da Ásia em 2025 e 2026"], "Zenit": ["Campeão da Copa da UEFA em 2008"], "Flamengo": ["Campeão mundial em 1981", "Campeão da Libertadores em 2019 e 2025", "Campeão brasileiro em 2025 e 2026"], "Fluminense": ["Campeão da Libertadores em 2023"], "Vasco": ["Campeão da Libertadores em 1998"], "Botafogo": ["Campeão da Libertadores e do Brasileiro em 2024"], "Corinthians": ["Campeão mundial da FIFA em 2000 e 2012", "Campeão da Supercopa do Brasil em 2026"], "Palmeiras": ["Campeão da Libertadores em 1999, 2020, 2021 e 2026", "Campeão da Copa do Brasil em 2026"], "São Paulo": ["Campeão brasileiro 3 anos seguidos (2006, 2007 e 2008)"], "Santos": ["Campeão mundial em 1962 e 1963, com Pelé"], "Grêmio": ["Campeão mundial em 1983"], "Internacional": ["Campeão mundial em 2006"], "Cruzeiro": ["Campeão da Libertadores em 1976 e 1997"], "Atlético-MG": ["Campeão da Libertadores em 2013"], "Bahia": ["Primeiro campeão brasileiro, em 1959"], "Athletico-PR": ["Campeão brasileiro em 2001"], "Coritiba": ["Campeão brasileiro em 1985"], "Sport": ["Campeão da Copa do Brasil em 2008"], "Juventude": ["Campeão da Copa do Brasil em 1999"], "Caxias": ["Campeão gaúcho em 2000"], "Chapecoense": ["Campeão da Copa Sul-Americana de 2016"], "Criciúma": ["Campeão da Copa do Brasil em 1991"], "Paysandu": ["Campeão da Copa dos Campeões em 2002"], "Náutico": ["Seis vezes seguidas campeão pernambucano (1963 a 1968)"], "Guarani": ["Campeão brasileiro em 1978"], "Portuguesa": ["Campeã paulista em 1973, dividindo o título com o Santos"], "Paraná Clube": ["Cinco vezes seguidas campeão paranaense (1993 a 1997)"], "Figueirense": ["Vice da Copa do Brasil em 2007"], "Boca Juniors": ["Campeão mundial em 2000 e 2003, vencendo Real Madrid e Milan", "Campeão da Copa Sul-Americana em 2004, 2005 e 2026", "Campeão da Copa Argentina em 2026"], "River Plate": ["Campeão da Libertadores em 2015 e 2018", "Campeão do Torneio Clausura da Argentina em 2026"], "Racing": ["Campeão da Copa Sul-Americana em 2024"], "Independiente": ["Maior campeão da Libertadores: 7 títulos"], "San Lorenzo": ["Campeão da Libertadores em 2014", "O Papa Francisco era torcedor do clube"], "Estudiantes": ["Campeão da Libertadores 3 anos seguidos (1968 a 1970)"], "Vélez Sarsfield": ["Campeão mundial em 1994, vencendo o Milan"], "Newell's Old Boys": ["Messi jogou nas categorias de base do clube"], "Rosario Central": ["Di María começou a carreira lá"], "Peñarol": ["Campeão da Libertadores em 1960, 1961, 1966, 1982 e 1987", "Campeão uruguaio em 2026"], "Nacional": ["Campeão da Libertadores em 1971, 1980 e 1988"], "Colo-Colo": ["Único chileno campeão da Libertadores (1991)", "Campeão chileno em 2026"], "Universidad de Chile": ["Campeão da Copa Sul-Americana em 2011"], "Atlético Nacional": ["Campeão da Libertadores em 1989 e 2016"], "LDU Quito": ["Campeã da Libertadores em 2008"], "Olimpia": ["Campeão da Libertadores em 1979, 1990 e 2002", "Ganhou os dois campeonatos paraguaios de 2026"], "Chivas": ["Só joga com jogadores mexicanos"], "Monterrey": ["Campeão da Concacaf 3 anos seguidos (2011 a 2013)"], "Toronto FC": ["Primeiro time canadense campeão da MLS (2017)"], "Manchester United": ["Campeão europeu em 1968, 1999 e 2008"], "Manchester City": ["Campeão da Champions em 2023", "Campeão da Copa da Inglaterra e da Copa da Liga em 2026"], "Liverpool": ["Campeão da Champions em 2005, numa virada contra o Milan", "Campeão inglês em 2025"], "Chelsea": ["Campeão da Champions em 2012 e 2021", "Campeão do Mundial de Clubes de 2025, nos EUA", "Campeão da Conference League em 2025"], "Arsenal": ["Campeão inglês sem perder nenhum jogo em 2004", "Campeão inglês em 2026"], "Tottenham": ["Campeão da Liga Europa em 2025"], "Newcastle": ["Campeão da Copa da Liga Inglesa em 2025"], "Aston Villa": ["Campeão europeu em 1982", "Campeão da Liga Europa em 2026"], "West Ham": ["Campeão da Conference League em 2023"], "Nottingham Forest": ["Campeão europeu em 1979 e 1980"], "Real Madrid": ["Campeão das 5 primeiras Copas dos Campeões (1956 a 1960)"], "Barcelona": ["Campeão da Champions em 2009, 2011 e 2015", "Campeão espanhol em 2025 e 2026"], "Atlético de Madrid": ["Campeão da Liga Europa em 2010, 2012 e 2018"], "Athletic Bilbao": ["Só joga com jogadores bascos ou formados na região basca"], "Sevilla": ["Maior campeão da Liga Europa"], "Real Betis": ["Vice da Conference League em 2025"], "Valencia": ["Vice da Champions em 2000 e 2001"], "Villarreal": ["Campeão da Liga Europa em 2021"], "Deportivo La Coruña": ["Campeão espanhol em 2000"], "Real Zaragoza": ["Campeão da Recopa Europeia em 1995"], "Juventus": ["Campeão da Champions em 1985 e 1996"], "Milan": ["Campeão da Champions em 2003 e 2007"], "Inter de Milão": ["Campeão da Champions em 2010, com Mourinho", "Campeão italiano e da Copa da Itália em 2026"], "Roma": ["Campeão da Conference League em 2022"], "Napoli": ["Maradona foi campeão italiano pelo clube", "Campeão italiano em 2023 e 2025"], "Atalanta": ["Campeão da Liga Europa em 2024"], "Sampdoria": ["Vice da Champions em 1992"], "Bayern de Munique": ["Campeão da Champions em 2013 e 2020", "Campeão alemão em 2025 e 2026", "Campeão da Copa da Alemanha em 2026", "Fez 122 gols no Campeonato Alemão de 2026, um recorde"], "Borussia Dortmund": ["Campeão da Champions em 1997"], "Bayer Leverkusen": ["Campeão alemão sem perder nenhum jogo em 2024"], "Schalke 04": ["Campeão da Copa da UEFA em 1997"], "Borussia M'gladbach": ["Campeão da Copa da UEFA em 1975 e 1979"], "Eintracht Frankfurt": ["Campeão da Liga Europa em 2022"], "Werder Bremen": ["Campeão alemão em 2004"], "Hamburgo": ["Campeão europeu em 1983"], "Kaiserslautern": ["Campeão alemão em 1998, logo depois de subir de divisão"], "PSG": ["Campeão da Champions em 2025 e 2026", "Campeão francês 5 anos seguidos (2022 a 2026)"], "Lyon": ["Campeão francês 7 vezes seguidas (2002 a 2008)"], "Monaco": ["Vice da Champions em 2004"], "Benfica": ["Campeão europeu em 1961 e 1962"], "Porto": ["Campeão da Champions em 2004, com Mourinho", "Campeão português em 2026"], "Sporting": ["Cristiano Ronaldo começou a carreira profissional lá"], "Boavista": ["Campeão português em 2001"], "Ajax": ["Campeão europeu 3 anos seguidos (1971 a 1973)"], "PSV": ["Campeão europeu em 1988", "Campeão holandês 3 anos seguidos (2024 a 2026)"], "Feyenoord": ["Campeão europeu em 1970"], "Celtic": ["Primeiro time britânico campeão europeu (1967)", "Campeão escocês e da Copa da Escócia em 2026"], "Al-Ittihad": ["Campeão da Champions da Ásia em 2004 e 2005"], "Urawa Reds": ["Três vezes campeão da Champions da Ásia"], "Kashima Antlers": ["Vice do Mundial de Clubes em 2016, contra o Real Madrid"], "Orlando Pirates": ["Campeão da Champions da África em 1995", "Campeão sul-africano em 2026"], "Raja Casablanca": ["Vice do Mundial de Clubes em 2013, contra o Bayern"], "Bangu": ["Campeão carioca em 1933 e 1966"], "America-RJ": ["Campeão carioca em 1960"], "Lanús": ["Campeão da Copa Sul-Americana em 2013 e 2025", "Campeão da Recopa Sul-Americana em 2026"], "Argentinos Juniors": ["Campeão da Libertadores em 1985"], "León": ["Campeão da Concacaf em 2023"], "Pachuca": ["Campeão da Concacaf em 2024"], "Atlanta United": ["Campeão da MLS em 2018"], "Leicester": ["Campeão inglês surpresa em 2016"], "Crystal Palace": ["Campeão da Copa da Inglaterra em 2025", "Campeão da Conference League em 2026"], "Ipswich Town": ["Campeão da Copa da UEFA em 1981"], "Blackburn Rovers": ["Campeão inglês em 1995"], "Cagliari": ["Campeão italiano em 1970"], "Verona": ["Campeão italiano em 1985"], "Parma": ["Campeão da Copa da UEFA em 1995 e 1999"], "Wolfsburg": ["Campeão alemão em 2009"], "Montpellier": ["Campeão francês em 2012"], "Aberdeen": ["Campeão da Recopa Europeia em 1983, com Alex Ferguson"], "Olympiacos": ["Campeão da Conference League em 2024"], "Estrela Vermelha": ["Campeão europeu e mundial em 1991", "Campeão sérvio em 2026"], "Shakhtar Donetsk": ["Campeão da Copa da UEFA em 2009", "Campeão ucraniano em 2026"], "Al-Ain": ["Campeão da Champions da Ásia em 2003 e 2024", "Campeão dos Emirados Árabes em 2026"], "Belgrano": ["Campeão argentino pela primeira vez em 2026 (Torneio Apertura)"], "Junior Barranquilla": ["Campeão colombiano no 1º semestre de 2026"], "Independiente del Valle": ["Campeão equatoriano em 2025 e 2026"], "Toluca": ["Campeão da Concacaf e da Leagues Cup em 2026"], "Cruz Azul": ["Campeão mexicano no 1º semestre de 2026"], "Al-Nassr": ["Campeão saudita em 2026"], "Vissel Kobe": ["Campeão japonês no 1º semestre de 2026"], "Al-Sadd": ["Campeão do Catar 3 anos seguidos (2024 a 2026)"], "Mamelodi Sundowns": ["Campeão da Champions da África em 2016 e 2026"], "Zamalek": ["Campeão egípcio em 2026"], "TP Mazembe": ["Campeão da RD Congo em 2026"], "ASEC Mimosas": ["Campeão da Costa do Marfim em 2026"], "Rayo Vallecano": ["Vice da Conference League em 2026"], "Freiburg": ["Vice da Liga Europa em 2026"], "Real Sociedad": ["Campeão da Copa do Rei em 2026"], "Lens": ["Campeão da Copa da França pela primeira vez em 2026"], "Galatasaray": ["Campeão turco 4 anos seguidos (2023 a 2026)"], "Club Brugge": ["Campeão belga em 2026"], "Dinamo Zagreb": ["Campeão croata em 2026"], "AZ Alkmaar": ["Campeão da Copa da Holanda em 2026"], "Trabzonspor": ["Campeão da Copa da Turquia em 2026"]};
+// jogadores famosos que passaram pelo clube
+const PL={"Al-Ahli Saudi": "Firmino e Mahrez", "Zenit": "Hulk e Malcom", "Flamengo": "Zico e Adriano", "Fluminense": "Fred e Thiago Silva", "Vasco": "Roberto Dinamite e Edmundo", "Botafogo": "Garrincha e Jairzinho", "Corinthians": "Sócrates e Cássio", "Palmeiras": "Marcos (goleiro) e Endrick", "São Paulo": "Rogério Ceni e Kaká", "Santos": "Pelé e Neymar", "Grêmio": "Ronaldinho e Luis Suárez", "Internacional": "Falcão e D'Alessandro", "Cruzeiro": "Tostão e Ronaldo Fenômeno", "Atlético-MG": "Reinaldo e Hulk", "Bahia": "Bobô", "Vitória": "Bebeto e Vampeta", "Coritiba": "Alex", "Sport": "Juninho Pernambucano", "Guarani": "Careca e Amoroso", "Portuguesa": "Dener e Zé Roberto", "Santa Cruz": "Rivaldo", "Boca Juniors": "Maradona, Riquelme e Tevez", "River Plate": "Francescoli e Julián Álvarez", "Racing": "Diego Milito e Lautaro Martínez", "Independiente": "Agüero e Bochini", "Estudiantes": "Verón", "Vélez Sarsfield": "Chilavert (goleiro)", "Newell's Old Boys": "Batistuta e Maxi Rodríguez", "Nacional": "Luis Suárez", "Colo-Colo": "Arturo Vidal", "Universidad de Chile": "Marcelo Salas e Eduardo Vargas", "Atlético Nacional": "Higuita (goleiro)", "Millonarios": "Di Stéfano", "Club América": "Cuauhtémoc Blanco", "Chivas": "Chicharito", "Pumas UNAM": "Hugo Sánchez", "Tigres UANL": "Gignac", "Inter Miami": "Messi, Suárez e Busquets", "LA Galaxy": "Beckham e Ibrahimović", "LAFC": "Carlos Vela e Gareth Bale", "New York Red Bulls": "Thierry Henry", "Toronto FC": "Giovinco", "Manchester United": "Cristiano Ronaldo e Beckham", "Manchester City": "Agüero, De Bruyne e Haaland", "Liverpool": "Gerrard e Salah", "Chelsea": "Drogba e Terry", "Arsenal": "Henry e Bergkamp", "Tottenham": "Harry Kane e Son", "Newcastle": "Alan Shearer", "West Ham": "Rio Ferdinand e Declan Rice", "Everton": "Wayne Rooney", "Real Madrid": "Zidane e Cristiano Ronaldo", "Barcelona": "Messi, Xavi e Iniesta", "Atlético de Madrid": "Griezmann e Fernando Torres", "Sevilla": "Daniel Alves", "Valencia": "David Villa", "Real Betis": "Denílson", "Villarreal": "Riquelme e Forlán", "Deportivo La Coruña": "Bebeto e Djalminha", "Real Sociedad": "Xabi Alonso", "Celta de Vigo": "Iago Aspas", "Málaga": "Isco", "Juventus": "Del Piero e Buffon", "Milan": "Maldini e Shevchenko", "Inter de Milão": "Ronaldo Fenômeno e Zanetti", "Roma": "Totti e Falcão", "Napoli": "Careca e Alemão", "Fiorentina": "Batistuta e Roberto Baggio", "Sampdoria": "Vialli e Mancini", "Palermo": "Cavani e Dybala", "Bari": "Cassano", "Bayern de Munique": "Beckenbauer e Thomas Müller", "Borussia Dortmund": "Haaland e Lewandowski", "Bayer Leverkusen": "Ballack e Lúcio", "RB Leipzig": "Timo Werner", "Schalke 04": "Raúl", "Werder Bremen": "Diego e Aílton", "Kaiserslautern": "Miroslav Klose", "Hertha Berlim": "Marcelinho Paraíba", "PSG": "Neymar e Ronaldinho", "Olympique de Marseille": "Drogba e Papin", "Lyon": "Benzema", "Monaco": "Henry e Mbappé", "Lille": "Eden Hazard", "Bordeaux": "Zidane", "Saint-Étienne": "Platini", "Nantes": "Deschamps", "Benfica": "Eusébio", "Porto": "Deco e Hulk", "Sporting": "Figo", "Ajax": "Cruyff e Ibrahimović", "PSV": "Romário e Ronaldo Fenômeno", "Feyenoord": "Van Persie", "Celtic": "Henrik Larsson", "Rangers": "Gascoigne", "Galatasaray": "Hagi e Drogba", "Fenerbahçe": "Alex", "Beşiktaş": "Quaresma", "Al-Hilal": "Neymar", "Al-Nassr": "Cristiano Ronaldo e Sadio Mané", "Al-Ittihad": "Benzema", "Al-Ahly": "Aboutrika", "Argentinos Juniors": "Maradona (começou lá)", "New York City FC": "David Villa e Lampard", "Leicester": "Vardy e Mahrez", "Southampton": "Gareth Bale", "Mallorca": "Samuel Eto'o", "Udinese": "Zico", "Cagliari": "Gigi Riva", "Parma": "Cannavaro e Thuram", "Wolfsburg": "Grafite e Dzeko", "Auxerre": "Cantona e Djibril Cissé", "Shakhtar Donetsk": "Fernandinho e Willian", "Sydney FC": "Del Piero", "Dinamo Zagreb": "Luka Modrić", "Dynamo Kiev": "Shevchenko e Rebrov", "RB Salzburg": "Sadio Mané", "Real Valladolid": "Fernando Hierro", "Watford": "Richarlison", "Salernitana": "Ribéry"};
+// mangas de outra cor
+const SLV={"Arsenal":W,"Aston Villa":S,"West Ham":S,"Burnley":S};
+const T=D.map((d,i)=>({i,n:d[0],l:d[1],t:d[2],p:d[3],c:d[4],city:d[5],cor:d[6],k:d[7],x:d[8],co:d[9]||L[d[1]][1],tt:TT[d[0]]||[],pl:PL[d[0]],sl:SLV[d[0]]}));
+
+const $=id=>document.getElementById(id);
+/* nomes adequados para crianças: só letras, sem palavrões */
+const BADL=["porra","caralh","merda","puta","buceta","foda","fude","fode","viad","bosta","piroca","cacete","arromb","punhet","xoxota","xereca","corno","babaca","otari","idiota","imbecil","retardad","desgrac","vagabund","safad","piranha","bunda","peido","fuck","shit","bitch","dick","pussy","asshole","cunt","porn","nazi","hitler","sexo","boquete","chupa"];
+const BADW=["cu","pau","fdp","pqp","vsf","krl","bct","tnc","sex","cuzao","pinto","rola","burro","burra","feio","feia","bobo","boba","chato","chata"];
+const nrm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function nameProblem(n){
+  if(!/^[\p{L} ]+$/u.test(n))return "Use só letras no nome, sem números, símbolos ou emojis.";
+  const l=n.replace(/ /g,"");
+  if(l.length<2)return "O nome precisa ter pelo menos 2 letras.";
+  if(l.length>15)return "Use um nome mais curto, com até 15 letras.";
+  if(/(.)\1\1/u.test(nrm(l)))return "Esse nome tem letras repetidas demais.";
+  const z=nrm(n),ws=z.split(" "),flat=z.replace(/ /g,"");
+  if(BADL.some(b=>flat.includes(b))||ws.some(w=>BADW.includes(w)))return "Esse nome não pode. Escolha outro nome ou apelido.";
+  return "";
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LV=[{n:"Fácil",d:"30 segundos por pergunta",s:30,h:2,tier:2},{n:"Difícil",d:"20 segundos, todos os times e camisa embaçada",s:20,h:1,tier:3}];
+
+let names=store.get("adt-names",[""]);
+let cfg=Object.assign({lvl:1,per:20,rk:true},store.get("adt-cfg2",{}));
+cfg.lg=(Array.isArray(cfg.lg)?cfg.lg:[]).filter(k=>L[k]); // lembra os campeonatos da última partida
+if(!LV[cfg.lvl-1])cfg.lvl=1;cfg.tm=true;cfg.per=20;
+/* bônus de dificuldade: peso de cada campeonato (para crianças do Brasil) x variedade */
+const LW={br:1,ar:1.15,sa:1.3,mx:1.35,us:1.35,en:1.1,es:1.1,it:1.15,de:1.2,fr:1.25,pt:1.2,eu:1.4,as:1.5,af:1.5};
+function mult(lg){const ks=lg.filter(k=>LW[k]);if(!ks.length)return 1;const avg=ks.reduce((a,k)=>a+LW[k],0)/ks.length,n=ks.length;
+  const v=n>=14?1.75:n>=9?1.6:n>=6?1.45:n>=4?1.3:n===3?1.2:n===2?1.1:1;return Math.round(avg*v*100)/100}
+const fmtM=m=>String(m).replace(".",",");
+let stats=store.get("adt-stats",{});
+
+function show(id){for(const s of ["s-names","s-opts","s-turn","s-game","s-end","s-rank","s-sala","s-lobby"])$(s).hidden=s!==id;window.scrollTo(0,0)}
+
+/* ---------- nomes ---------- */
+function drawNames(){
+  $("plist").innerHTML=names.map((n,i)=>`<div class="pl"><span>${i+1}</span><input id="pn${i}" data-i="${i}" maxlength="15" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${i?"Nome do jogador "+(i+1):"Seu nome"}" value="${esc(n)}">${names.length>1?`<button data-r="${i}" aria-label="Remover jogador ${i+1}">×</button>`:""}</div>`).join("");
+  $("addP").hidden=names.length>=6;
+  checkNames();
+  const h=Object.values(stats).sort((a,b)=>b.games-a.games).slice(0,6);
+  $("hist").hidden=!h.length;
+  $("histL").innerHTML=h.map(s=>`<li><b>${esc(s.name)}</b> · ${s.games} ${s.games===1?"partida":"partidas"} · ${s.qs?Math.round(s.hits/s.qs*100):0}% de acerto · recorde ${s.bestPts!=null?s.bestPts+" pts":s.best+" de "+s.bestN}${s.wins?` · ${s.wins} ${s.wins===1?"vitória":"vitórias"}`:""}</li>`).join("");
+}
+function checkNames(){$("toOpts").disabled=!names.some(n=>n.trim())}
+$("plist").addEventListener("input",e=>{if(e.target.dataset.i!=null){names[+e.target.dataset.i]=e.target.value;e.target.classList.remove("err");$("nmErr").hidden=true;checkNames()}});
+$("plist").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}});
+$("plist").addEventListener("click",e=>{const r=e.target.closest("[data-r]");if(r){names.splice(+r.dataset.r,1);drawNames()}});
+$("addP").addEventListener("click",()=>{names.push("");drawNames();const el=$("pn"+(names.length-1));if(el)el.focus()});
+$("toOpts").addEventListener("click",()=>{
+  const seen=new Set();
+  names=names.map(n=>n.trim().replace(/\s+/g," "));
+  let bad=-1,why="";
+  names.forEach((n,i)=>{if(bad<0&&n){const w=nameProblem(n);if(w){bad=i;why=w}}});
+  if(bad>=0){drawNames();const el=$("pn"+bad);if(el){el.classList.add("err");el.focus()}$("nmErr").textContent=why;$("nmErr").hidden=false;return}
+  names=names.filter(n=>n&&!seen.has(n.toLowerCase())&&seen.add(n.toLowerCase()));
+  if(!names.length){names=[""];drawNames();return}
+  store.set("adt-names",names);drawOpts();show("s-opts");
+});
+
+/* ---------- opções ---------- */
+function drawOpts(){
+  $("whoP").textContent=optsSala?"Partida online":names.length===1?`Jogador: ${names[0]}`:`${names.length} jogadores: ${names.join(", ")}`;
+  $("go").textContent=optsSala==="criar"?"Criar sala":optsSala==="mudar"?"Voltar para a sala":"Começar";
+  const on=new Set(cfg.lg);
+  $("leagues").innerHTML=Object.entries(GROUPS).map(([g,gn])=>{
+    const ls=Object.keys(L).filter(k=>L[k][2]===g),all=ls.every(k=>on.has(k));
+    return `<div class="grp"><div class="gh"><b>${gn}</b><button data-g="${g}">${all?"Desmarcar":"Marcar todos"}</button></div><div class="chips">${ls.map(k=>`<button class="chip" data-l="${k}" aria-pressed="${on.has(k)}">${L[k][0]}</button>`).join("")}</div></div>`}).join("");
+  $("allL").textContent=on.size===Object.keys(L).length?"Desmarcar todos":"Marcar todos";
+  $("lvl").innerHTML=LV.map((v,i)=>`<button data-v="${i+1}" aria-pressed="${cfg.lvl===i+1}"><strong>${v.n}</strong><small>${v.d}</small></button>`).join("");
+  const mu=mult(cfg.lg);
+  $("bonus").innerHTML=cfg.lg.length?`<b>Bônus de pontos ×${fmtM(mu)}</b><span>Quanto mais campeonatos, e mais difíceis, mais vale cada acerto. Só Brasil vale ×1.</span>`:"";
+  const n=pool().length;
+  $("go").disabled=!cfg.lg.length;
+  $("rkOptBox").hidden=!rankOK;
+  $("rkOpt").innerHTML=[[true,"Participar","Meu nome aparece no ranking"],[false,"Não participar","Fica só neste celular"]].map(([v,a,b])=>`<button data-rk="${v}" aria-pressed="${cfg.rk===v}"><strong>${a}</strong><small>${b}</small></button>`).join("");
+  $("pinfo").textContent=cfg.lg.length?`${n} times disponíveis nesta seleção`:"Escolha pelo menos um campeonato";
+  store.set("adt-cfg2",cfg);
+}
+$("s-opts").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const on=new Set(cfg.lg);
+  if(b.dataset.l){on.has(b.dataset.l)?on.delete(b.dataset.l):on.add(b.dataset.l)}
+  else if(b.dataset.g){const ls=Object.keys(L).filter(k=>L[k][2]===b.dataset.g),all=ls.every(k=>on.has(k));ls.forEach(k=>all?on.delete(k):on.add(k))}
+  else if(b.id==="allL"){if(on.size===Object.keys(L).length)on.clear();else Object.keys(L).forEach(k=>on.add(k))}
+  else if(b.dataset.v){cfg.lvl=+b.dataset.v}
+  else if(b.dataset.p){cfg.per=+b.dataset.p}
+  else if(b.dataset.rk){cfg.rk=b.dataset.rk==="true"}
+  else return;
+  cfg.lg=Object.keys(L).filter(k=>on.has(k));drawOpts();
+});
+$("back").addEventListener("click",()=>{if(optsSala==="criar"){optsSala=null;show("s-sala")}else if(optsSala==="mudar"){optsSala=null;abrirLobby()}else{drawNames();show("s-names")}});
+$("go").addEventListener("click",()=>{if(optsSala==="criar")criarSala();else if(optsSala==="mudar")mudarOpcoesSala();else start()});
+
+/* ---------- jogo ---------- */
+function pool(){
+  const base=T.filter(x=>cfg.lg.includes(x.l));
+  let lv=LV[cfg.lvl-1].tier,p=base.filter(x=>x.t<=lv);
+  const need=Math.min(base.length,cfg.per*names.length);
+  // faltou time: do nível seguinte entram só os que faltam, primeiro os que não aparecem há mais tempo
+  if(p.length<need){const seen=store.get("adt-seen",{});
+    while(p.length<need&&lv<3){lv++;const ex=shuffle(base.filter(x=>x.t===lv)).sort((a,b)=>(seen[a.n]||0)-(seen[b.n]||0));p=p.concat(ex.slice(0,need-p.length))}}
+  return p;
+}
+function fill(t){
+  const c=t.c,L2=c.length;let s="";
+  if(t.p==="v"){const n=L2===3?6:7,w=200/n;for(let i=0;i<n;i++)s+=`<rect x="${i*w}" y="0" width="${w+1}" height="240" fill="${c[i%L2]}"/>`}
+  else if(t.p==="h"){const n=L2===3?6:7,h=240/n;for(let i=0;i<n;i++)s+=`<rect x="0" y="${i*h}" width="200" height="${h+1}" fill="${c[i%L2]}"/>`}
+  else if(t.p==="d"){s=`<rect width="200" height="240" fill="${c[0]}"/><rect x="-60" y="96" width="320" height="46" fill="${c[1]}" transform="rotate(38 100 120)"/>`}
+  else if(t.p==="half"){s=`<rect width="100" height="240" fill="${c[0]}"/><rect x="100" width="100" height="240" fill="${c[1]}"/>`}
+  else if(t.p==="check"){for(let y=0;y<8;y++)for(let x=0;x<7;x++)s+=`<rect x="${x*30}" y="${y*30}" width="30" height="30" fill="${c[(x+y)%2]}"/>`}
+  else if(t.p==="cross"){s=`<rect width="200" height="240" fill="${c[0]}"/><rect x="86" width="28" height="240" fill="${c[1]}"/><rect y="92" width="200" height="28" fill="${c[1]}"/>`}
+  else if(t.p==="dh"){s=`<rect width="200" height="240" fill="${c[1]}"/><polygon points="0,0 200,0 0,240" fill="${c[0]}"/>`}
+  else if(t.p==="vc"){s=`<rect width="200" height="240" fill="${c[0]}"/><rect x="72" width="56" height="240" fill="${c[1]}"/>`+(c[2]?`<rect x="66" width="6" height="240" fill="${c[2]}"/><rect x="128" width="6" height="240" fill="${c[2]}"/>`:"")}
+  else if(t.p==="band"){s=`<rect width="200" height="240" fill="${c[0]}"/>`;const b=c.slice(1),h=24,y0=150-b.length*h/2;b.forEach((col,i)=>s+=`<rect x="0" y="${y0+i*h}" width="200" height="${h}" fill="${col}"/>`)}
+  else{s=`<rect width="200" height="240" fill="${c[0]}"/><path d="${SP}" fill="none" stroke="${c[1]}" stroke-width="26"/>`}
+  return s;
+}
+const SP="M100 6 L188 34 V118 C188 176 148 212 100 234 C52 212 12 176 12 118 V34 Z";
+const JP="M62 18 L84 10 Q100 28 116 10 L138 18 L188 50 L170 92 L148 80 L148 198 L52 198 L52 80 L30 92 L12 50 Z";
+function jfill(t){
+  const c=t.c,L2=c.length;let s="";
+  if(t.p==="v"){const n=L2===3?6:7,w=176/n;for(let i=0;i<n;i++)s+=`<rect x="${12+i*w}" y="0" width="${w+1}" height="210" fill="${c[i%L2]}"/>`}
+  else if(t.p==="h"){const n=L2===3?6:7,h=200/n;for(let i=0;i<n;i++)s+=`<rect x="0" y="${8+i*h}" width="200" height="${h+1}" fill="${c[i%L2]}"/>`}
+  else if(t.p==="d"){s=`<rect width="200" height="210" fill="${c[0]}"/><rect x="-60" y="84" width="320" height="38" fill="${c[1]}" transform="rotate(40 100 104)"/>`}
+  else if(t.p==="half"){s=`<rect width="100" height="210" fill="${c[0]}"/><rect x="100" width="100" height="210" fill="${c[1]}"/>`}
+  else if(t.p==="check"){for(let y=0;y<9;y++)for(let x=0;x<9;x++)s+=`<rect x="${x*24}" y="${y*24}" width="24" height="24" fill="${c[(x+y)%2]}"/>`}
+  else if(t.p==="cross"){s=`<rect width="200" height="210" fill="${c[0]}"/><rect x="88" width="24" height="210" fill="${c[1]}"/><rect y="66" width="200" height="24" fill="${c[1]}"/>`}
+  else if(t.p==="dh"){s=`<rect width="200" height="210" fill="${c[1]}"/><polygon points="0,0 200,0 0,210" fill="${c[0]}"/>`}
+  else if(t.p==="vc"){s=`<rect width="200" height="210" fill="${c[0]}"/><rect x="74" width="52" height="210" fill="${c[1]}"/>`+(c[2]?`<rect x="68" width="6" height="210" fill="${c[2]}"/><rect x="126" width="6" height="210" fill="${c[2]}"/>`:"")}
+  else if(t.p==="vee"){s=`<rect width="200" height="210" fill="${c[0]}"/><polygon points="52,18 74,18 100,92 126,18 148,18 112,118 88,118" fill="${c[1]}"/>`}
+  else if(t.p==="band"){s=`<rect width="200" height="210" fill="${c[0]}"/>`;const b=c.slice(1),h=20,y0=112-b.length*h/2;b.forEach((col,i)=>s+=`<rect x="0" y="${y0+i*h}" width="200" height="${h}" fill="${col}"/>`)}
+  else s=`<rect width="200" height="210" fill="${c[0]}"/>`;
+  if(t.sl)s+=`<polygon points="62,18 12,50 30,92 52,80" fill="${t.sl}"/><polygon points="138,18 188,50 170,92 148,80" fill="${t.sl}"/>`;
+  return s;
+}
+// o: {id: id único do recorte (várias camisas na mesma tela), q: false = sem o "?" (camisa revelada)}
+function jersey(t,o={}){
+  const tr=t.p==="solid"?(t.c[1]||"#1d1a4f"):(t.c[1]||t.c[0]);
+  const trim=tr.toLowerCase()===String(t.c[0]).toLowerCase()?"#1d1a4f":tr;
+  const id=o.id||"jc",q=o.q!==false;
+  return `<svg viewBox="0 0 200 210" role="img" aria-label="${q?"Camisa misteriosa":"Camisa do time "+esc(t.n)}"><defs><clipPath id="${id}"><path d="${JP}"/></clipPath></defs><g clip-path="url(#${id})">${jfill(t)}<path d="M12 50 L30 92 M188 50 L170 92" stroke="${trim}" stroke-width="12"/><path d="M52 198 H148" stroke="${trim}" stroke-width="10"/></g><path d="M84 10 Q100 30 116 10" fill="none" stroke="${trim}" stroke-width="9" stroke-linecap="round"/><path d="${JP}" fill="none" stroke="#1d1a4f" stroke-width="6" stroke-linejoin="round"/>${q?`<circle cx="100" cy="128" r="28" fill="#fff" stroke="#1d1a4f" stroke-width="5"/><text x="100" y="145" text-anchor="middle" font-family="Lilita One, Impact, sans-serif" font-size="44" fill="#1d1a4f">?</text>`:""}</svg>`;
+}
+function shield(t){return `<svg viewBox="0 0 200 240" role="img" aria-label="Escudo misterioso"><defs><clipPath id="sc"><path d="${SP}"/></clipPath></defs><g clip-path="url(#sc)">${fill(t)}</g><path d="${SP}" fill="none" stroke="#14213d" stroke-width="7" stroke-linejoin="round"/><circle cx="100" cy="112" r="38" fill="#fff" stroke="#14213d" stroke-width="5"/><text x="100" y="133" text-anchor="middle" font-family="Lilita One, Impact, sans-serif" font-size="60" fill="#14213d">?</text></svg>`}
+
+function options(t){
+  const g=L[t.l][2],ov=x=>x.c.filter(c=>t.c.includes(c)).length;
+  const order=a=>{a=shuffle(a);if(cfg.lvl===2)a.sort((p,q)=>ov(q)-ov(p));return a};
+  const o=T.filter(x=>x!==t);
+  const same=o.filter(x=>x.l===t.l),grp=o.filter(x=>x.l!==t.l&&L[x.l][2]===g),rest=o.filter(x=>L[x.l][2]!==g);
+  // fácil: as erradas são times conhecidos (nível 1 e 2); os menos conhecidos só entram se faltar time
+  if(cfg.lvl===1){const k=a=>a.filter(x=>x.t<=2),d=a=>a.filter(x=>x.t>2);
+    return shuffle([t,...[...order(k(same)),...order(k(grp)),...order(d(same)),...order(k(rest)),...order(d(grp)),...order(d(rest))].slice(0,4)])}
+  return shuffle([t,...[...order(same),...order(grp),...order(rest)].slice(0,4)]);
+}
+
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n){if(reduce)return;const box=$("cf"),cols=["#ff4d6d","#3a86ff","#ffd23f","#06d6a0","#9b5de5","#f77f00"];let h="";for(let i=0;i<n;i++){h+=`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()*160-80)|0}px;--r:${(Math.random()*720)|0}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`}box.innerHTML=h;clearTimeout(confetti.t);confetti.t=setTimeout(()=>box.innerHTML="",2200)}
+let Q=[],qi=0,res=[],done=false,cur=null,tick=null,t0=0,Ctx=null;
+// contagem anônima da partida (vai para /api/stat no fim; sem nomes de jogadores)
+let stJ={ac:[],er:[],aj:0,ex:0,ativo:false};
+function novoJogoStat(){stJ={ac:[],er:[],aj:0,ex:0,ativo:true};if(rankOK)stat({e:"start",l:cfg.lvl})}
+function saidaStat(){if(!stJ.ativo)return;stJ.ativo=false;if(rankOK)stat({e:"quit",q:Math.min(20,Math.floor(qi/Math.max(1,names.length))+1)})}
+const cheers=["GOOOL!","Golaço!","Na rede!","Craque!","Muito bem!","Show de bola!"];
+function beep(ok){
+  if(!som)return;
+  try{Ctx=Ctx||new (window.AudioContext||window.webkitAudioContext)();if(Ctx.state==="suspended")Ctx.resume();
+    (ok?[523,659,784]:[330,220]).forEach((f,i)=>{const o=Ctx.createOscillator(),g=Ctx.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;const s=Ctx.currentTime+i*.11;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.18);o.connect(g).connect(Ctx.destination);o.start(s);o.stop(s+.2)})}catch(e){}
+}
+function start(){
+  const p=pool(),np=names.length;let bag=[];
+  Q=[];
+  // rodízio: times que não aparecem há mais tempo vêm primeiro
+  const seen=store.get("adt-seen",{}),gn=store.get("adt-seq",0)+1,need=cfg.per*np;
+  let order=shuffle(p).sort((a,b)=>(seen[a.n]||0)-(seen[b.n]||0)),pick=[];
+  while(pick.length<need){if(!order.length)order=shuffle(p);pick.push(order.shift())}
+  pick=shuffle(pick);pick.forEach((t,k)=>{seen[t.n]=gn;Q.push({p:k%np,t})});
+  store.set("adt-seen",seen);store.set("adt-seq",gn);
+  res=names.map(n=>({name:n,hits:0,pts:0,time:0,helps:LV[cfg.lvl-1].h,n:0,miss:[]}));
+  qi=0;store.set("adt-cfg2",cfg);novoJogoStat();nextTurn();
+}
+function nextTurn(){
+  if(names.length>1){const q=Q[qi];$("turnName").textContent=names[q.p];$("turnInfo").textContent=`Pergunta ${res[q.p].n+1} de ${cfg.per} · ${res[q.p].pts} pontos`;show("s-turn");$("ready").focus()}
+  else{show("s-game");render()}
+}
+$("ready").addEventListener("click",()=>{show("s-game");render()});
+
+function pistaDe(t){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const easy=[t.pl&&"Jogaram lá: "+t.pl,...t.tt].filter(Boolean),hard=[t.x,...t.tt].filter(Boolean);
+  return cfg.lvl===1?(easy.length?pick(easy):t.x):pick(hard);
+}
+function render(){
+  const q=Q[qi],r=res[q.p];cur=q.t;done=false;
+  $("gWho").textContent=names[q.p];
+  $("qn").textContent=`${r.n+1}/${cfg.per}`;
+  $("pts").textContent=`${r.pts} pts`;
+  $("prog").style.width=(qi/Q.length*100)+"%";
+  const sh=$("shield");sh.innerHTML=jersey(cur);sh.classList.remove("pop","fog","go");void sh.offsetWidth;sh.classList.add("pop");
+  // difícil: a camisa começa embaçada e vai aparecendo
+  if(cfg.lvl===2){sh.classList.add("fog");void sh.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("go")))}
+  // sempre 3 dicas: país, cores e uma pista. No fácil, a pista preferida é de jogadores ou títulos; no difícil, estádio ou títulos
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const h=q.h||pistaDe(cur);
+  const cl=[["País",cur.co],["Cores",cur.cor],["Pista",h]];
+  $("clues").innerHTML=cl.map(([a,b])=>`<li><b>${a}</b>${esc(b)}</li>`).join("");
+  // dicas extras (custam pontos): cidade, mascote ou apelido, outra pista
+  const other=[cur.pl&&"Jogaram lá: "+cur.pl,...cur.tt,cur.x].filter(x=>x&&x!==h);
+  exList=[["Cidade",cur.city]];
+  if(cur.k&&!/^Pista:/.test(cur.k))exList.push(["Mascote ou apelido",bicho(cur.k)]);
+  if(other.length)exList.push(["Outra pista",pick(other)]);
+  exUsed=0;drawExtra();
+  seen=new Set([h]);$("sabia").hidden=true;$("relQ").hidden=true;fecharResp();
+  $("opts").innerHTML=(q.o||options(cur)).map((o,j)=>`<button class="o${j}" data-i="${o.i}"><span>${j+1}</span>${esc(o.n)}</button>`).join("");
+  $("fb").textContent="";$("fb").className="big";$("next").hidden=true;
+  $("help").hidden=false;$("help").textContent=`Ajuda: tirar 2 erradas (${r.helps})`;$("help").disabled=r.helps<1;
+  clearInterval(tick);t0=performance.now();
+  $("clockBox").hidden=!cfg.tm;
+  if(cfg.tm){const lim=LV[cfg.lvl-1].s*1000;const up=()=>{const left=Math.max(0,lim-(performance.now()-t0));$("clockI").style.width=(left/lim*100)+"%";$("clock").classList.toggle("warn",left<4000);$("secs").textContent=Math.ceil(left/1000)+" s";if(!done)$("vale").textContent=valor(left,lim,exUsed);if(left<=0)answer(null,true)};up();tick=setInterval(up,100)}
+}
+let exList=[],exUsed=0,seen=new Set(),respTimer=0;
+// quanto vale o acerto agora (mesma regra do servidor): tempo que sobra e dicas extras usadas
+function valor(left,lim,ex){return Math.round(Math.max(50,100+Math.round(100*Math.max(0,left)/lim)-50*ex)*mult(cfg.lg))}
+function drawVale(){const lim=LV[cfg.lvl-1].s*1000;$("vale").textContent=valor(lim-(performance.now()-t0),lim,exUsed)}
+function fecharResp(){clearTimeout(respTimer);$("resp").hidden=true}
+const BICHOS=[["Galo","🐓"],["Raposa","🦊"],["Porco-espinho","🦔"],["Porco","🐷"],["Leõ","🦁"],["Leã","🦁"],["Leão","🦁"],["Tigre","🐯"],["Tigrão","🐯"],["Águia","🦅"],["Urubu","🐦"],["Gaivota","🐦"],["Baleia","🐳"],["Loba","🐺"],["Lobo","🐺"],["Lobão","🐺"],["Touro","🐂"],["Dragão","🐉"],["Coelho","🐰"],["Macaca","🐒"],["Morcego","🦇"],["Puma","🐆"],["Pantera","🐆"],["Jacaré","🐊"],["Tubarão","🦈"],["Elefante","🐘"],["Veado","🦌"],["Bode","🐐"],["Buldogue","🐶"],["Canários","🐤"],["Canarinhos","🐤"],["Raposas","🦊"],["Corujas","🦉"],["Carneiros","🐏"],["Vespas","🐝"],["Cobra","🐍"],["Piratas","🏴‍☠️"]];
+function bicho(k){for(const [w,e] of BICHOS)if(k.includes(w))return e+" "+k;return k}
+function drawExtra(){const left=exList.length-exUsed;$("extra").hidden=done||!left;$("extra").textContent=`Dica extra −${Math.round(50*mult(cfg.lg))} pts (${left})`}
+$("extra").addEventListener("click",()=>{
+  if(done||exUsed>=exList.length)return;
+  const [a,b]=exList[exUsed++];seen.add(b);
+  $("clues").insertAdjacentHTML("beforeend",`<li class="ex"><b>${esc(a)} · −${Math.round(50*mult(cfg.lg))}</b>${esc(b)}</li>`);
+  drawExtra();drawVale();
+  const vb=$("valeBox");vb.classList.remove("cai");void vb.offsetWidth;vb.classList.add("cai");
+});
+function answer(btn,timeout){
+  if(done)return;done=true;clearInterval(tick);
+  const q=Q[qi],r=res[q.p],ok=!!btn&&+btn.dataset.i===cur.i;
+  const lim=LV[cfg.lvl-1].s*1000,used=Math.min(performance.now()-t0,lim);
+  r.time+=used;r.n++;
+  const gain=ok?valor(lim-used,lim,exUsed):0;r.pts+=gain;
+  const perdeu=ok&&exUsed?valor(lim-used,lim,0)-gain:0; // quanto as dicas extras tiraram
+  $("extra").hidden=true;const sh=$("shield");sh.classList.remove("fog","go");
+  for(const b of $("opts").children){b.disabled=true;if(+b.dataset.i===cur.i)b.classList.add("ok")}
+  (ok?stJ.ac:stJ.er).push(cur.n);stJ.ex+=exUsed;
+  if(ok){r.hits++;confetti(36);$("fb").innerHTML=`${cheers[Math.floor(Math.random()*cheers.length)]} +${gain}`+(perdeu?`<small class="fbEx">Dica extra: −${perdeu} pts</small>`:"");$("fb").className="big ok"}
+  else{r.miss.push(cur);if(btn)btn.classList.add("bad");$("fb").textContent=timeout?`Acabou o tempo! É o ${cur.n}.`:`Quase! É o ${cur.n}.`;$("fb").className="big bad"}
+  $("pts").textContent=`${r.pts} pts`;
+  sh.innerHTML=jersey(cur,{q:false}); // revela a camisa (tira o "?")
+  // "Você sabia?": um fato do time que ainda não apareceu como dica
+  const nao=x=>x&&!seen.has(x),pk=a=>a[Math.floor(Math.random()*a.length)];
+  let fs=[...cur.tt,cur.pl&&"Jogaram lá: "+cur.pl].filter(nao);
+  if(!fs.length)fs=[cur.x,cur.k&&!/^Pista:/.test(cur.k)&&bicho(cur.k)].filter(nao);
+  if(fs.length){$("sabia").innerHTML=`<b>💡 Você sabia?</b>${esc(pk(fs))}`;$("sabia").hidden=false}
+  beep(ok);$("help").hidden=true;
+  $("relQ").hidden=false;
+  if(on)enviarJogada();
+  $("next").textContent=qi===Q.length-1?"Ver resultado":(names.length>1?"Passar a vez":"Próxima");$("next").hidden=false;
+  // janela da resposta: camisa revelada, nome e cores, curiosidade e o botão Próxima
+  $("respJ").innerHTML=jersey(cur,{id:"jr",q:false});
+  $("respT").innerHTML=`${esc(cur.n)}<small>${esc(cur.cor)}</small>`;
+  clearTimeout(respTimer);
+  respTimer=setTimeout(()=>{if(!done)return;$("resp").hidden=false;$("next").focus({preventScroll:true})},reduce?0:550);
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(b)});
+$("help").addEventListener("click",()=>{
+  const r=res[Q[qi].p];if(done||r.helps<1)return;
+  shuffle([...$("opts").children].filter(b=>+b.dataset.i!==cur.i&&!b.classList.contains("gone"))).slice(0,2).forEach(b=>{b.classList.add("gone");b.disabled=true});stJ.aj++;
+  r.helps--;$("help").textContent=`Ajuda: tirar 2 erradas (${r.helps})`;$("help").disabled=true;
+});
+$("next").addEventListener("click",()=>{fecharResp();if(qi<Q.length-1){qi++;nextTurn()}else finish()});
+$("quit").addEventListener("click",()=>{clearInterval(tick);fecharResp();saidaStat();if(on){sairSala();return}drawOpts();show("s-opts")});
+document.addEventListener("keydown",e=>{if(!$("s-game").hidden&&!done&&/^[1-5]$/.test(e.key)){const b=$("opts").children[e.key-1];if(b&&!b.disabled)answer(b)}});
+
+/* ---------- resultado ---------- */
+let shareTxt="";
+function cfgLabel(){
+  const all=cfg.lg.length===Object.keys(L).length;
+  let lg=all?"Todos os campeonatos":"";
+  if(!all){const gs=Object.keys(GROUPS).filter(g=>Object.keys(L).filter(k=>L[k][2]===g).every(k=>cfg.lg.includes(k)));
+    const rest=cfg.lg.filter(k=>!gs.includes(L[k][2])).map(k=>L[k][0]);const parts=[...gs.map(g=>GROUPS[g]),...rest];
+    lg=parts.length>3?parts.slice(0,3).join(", ")+` e mais ${parts.length-3}`:parts.join(", ")}
+  return `${LV[cfg.lvl-1].n} · ${lg} · bônus ×${fmtM(mult(cfg.lg))}`;
+}
+function finish(){
+  $("prog").style.width="100%";
+  const multi=names.length>1;
+  const rk=res.slice().sort((a,b)=>b.pts-a.pts||b.hits-a.hits);
+  let pos=0;rk.forEach((r,i)=>{if(i===0||r.pts!==rk[i-1].pts||r.hits!==rk[i-1].hits)pos=i+1;r.pos=pos});
+  rk.forEach(r=>{
+    const key=r.name.toLowerCase(),s=stats[key]||{name:r.name,games:0,hits:0,qs:0,best:0,bestN:cfg.per,wins:0};
+    s.name=r.name;s.games++;s.hits+=r.hits;s.qs+=cfg.per;
+    if(r.hits/cfg.per>s.best/s.bestN||(s.games===1))(s.best=r.hits,s.bestN=cfg.per);
+    s.bestPts=Math.max(s.bestPts||0,r.pts);
+    if(multi&&r.pos===1)s.wins++;
+    stats[key]=s;r.st=s;
+  });
+  store.set("adt-stats",stats);
+  const top=rk[0],ratio=top.hits/cfg.per,st=ratio>=.9?3:ratio>=.65?2:ratio>=.4?1:0;
+  $("stars").innerHTML=[0,1,2].map(j=>`<span class="${j<st?"":"off"}">★</span>`).join("");
+  const ties=rk.filter(r=>r.pos===1).length;
+  $("eTitle").textContent=multi?(ties>1?"Empate!":`${top.name} venceu!`):["Bora treinar mais!","Bom jogo!","Jogou muito!","Campeão!"][st];
+  $("eSub").textContent=multi?"":`${top.name}, você fez ${top.pts} pontos e acertou ${top.hits} de ${cfg.per} times.`;
+  $("eSub").hidden=multi;
+  $("eCfg").textContent=cfgLabel();
+  const sec=ms=>Math.round(ms/1000)+" s";
+  $("rank").innerHTML=rk.map(r=>`<li class="${r.pos===1?"first":""}"><span class="pos">${r.pos}º</span><span class="nm">${esc(r.name)}<small>${r.hits}/${cfg.per} acertos · ${sec(r.time)} · recorde ${r.st.bestPts} pts${multi&&r.st.wins?` · ${r.st.wins} ${r.st.wins===1?"vitória":"vitórias"}`:""}</small></span><span class="sc">${r.pts}<small>pontos</small></span></li>`).join("");
+  const med=["🥇","🥈","🥉"];
+  shareTxt=multi
+    ?`⚽ Adivinhe o Time\n${cfgLabel()}\n\n${rk.map(r=>`${med[r.pos-1]||r.pos+"º"} ${r.name}: ${r.pts} pontos (${r.hits}/${cfg.per})`).join("\n")}\n\n${ties>1?"Deu empate!":top.name+" venceu! 🏆"} Quem encara a próxima?\n\nJogue também: ${SITE}`
+    :`⚽ Adivinhe o Time\n${top.name} fez ${top.pts} pontos e acertou ${top.hits} de ${cfg.per} ${"⭐".repeat(st)}\n${cfgLabel()}\nJá jogou ${top.st.games} ${top.st.games===1?"partida":"partidas"}, recorde de ${top.st.bestPts} pontos.\nDuvido você me vencer! 😎\n\nJogue também: ${SITE}`;
+  $("wa").href="https://wa.me/?text="+encodeURIComponent(shareTxt);
+  $("copied").textContent="";$("rkOpen2").hidden=!rankOK;$("rkSent").textContent="";
+  stJ.ativo=false;
+  if(rankOK){
+    const tt=res.reduce((a,r)=>a+r.time,0),tn=res.reduce((a,r)=>a+r.n,0);
+    stat({e:"game",n:names.length,l:cfg.lvl,p:cfg.per,on:on?1:0,lgs:cfg.lg,ac:stJ.ac,er:stJ.er,aj:stJ.aj,ex:stJ.ex,tm:tn?Math.round(tt/tn):0});
+    if(cfg.rk)sendRank(rk);
+  }
+  // times errados, para aprender (camisa revelada + cores)
+  const miss=rk.flatMap(r=>r.miss.map(t=>({t,who:r.name})));
+  $("missT").textContent=multi?"Times errados nesta partida":"Times que você errou";
+  $("missL").innerHTML=miss.map(({t,who},i)=>`<li>${jersey(t,{id:"jm"+i,q:false})}<span><b>${esc(t.n)}</b><small>${esc(t.cor)}${multi?" · "+esc(who):""}</small></span></li>`).join("");
+  $("missBox").hidden=!miss.length;
+  fimOnline();
+  show("s-end");if(st>=1||multi)setTimeout(()=>confetti(80),250);
+}
+$("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(shareTxt);$("copied").textContent="Resultado copiado! É só colar no WhatsApp."}
+  catch(e){$("copied").textContent="Não deu para copiar aqui. Use o botão do WhatsApp."}
+});
+$("again").addEventListener("click",()=>{if(on)voltarSala();else start()});
+$("change").addEventListener("click",()=>{if(on){sairSala();return}drawNames();show("s-names")});
+
+$("clr").addEventListener("click",()=>{$("clrAsk").hidden=false;$("clr").parentElement.hidden=true;$("clrNo").focus()});
+$("clrNo").addEventListener("click",()=>{$("clrAsk").hidden=true;$("clr").parentElement.hidden=false});
+$("clrYes").addEventListener("click",()=>{stats={};store.set("adt-stats",stats);store.set("adt-seen",{});store.set("adt-seq",0);$("clrAsk").hidden=true;$("clr").parentElement.hidden=false;drawNames()});
+/* ---------- instalar no celular ---------- */
+const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+const inApp=/FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok/i.test(ua),iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua);
+const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const sv=+((ua.match(/Version\/(\d+)/)||[])[1]||0),ios26=sv>=26;
+const SHARE=ipad?"Toque em <b>Compartilhar</b> (o quadrado com a seta para cima), no canto de cima da tela."
+  :ios26?"Toque nos <b>três pontinhos ⋯</b> na barra de baixo e depois em <b>Compartilhar</b>."
+  :"Toque em <b>Compartilhar</b> (o quadrado com a seta para cima), na barra de baixo.";
+const ADD=ios26?"Toque em <b>Adicionar à Tela de Início</b>. Se aparecer <b>Abrir como App Web</b>, deixe ligado.":"Role a lista e toque em <b>Adicionar à Tela de Início</b>.";
+const ST={ios:inApp?["Toque nos <b>três pontinhos</b> e escolha <b>Abrir no Safari</b>.",SHARE,ADD,"Toque em <b>Adicionar</b>."]
+  :iosOther?["Toque em <b>Compartilhar</b> (o quadrado com a seta), ao lado do endereço do site.","Toque em <b>Adicionar à Tela de Início</b>.","Toque em <b>Adicionar</b>. Se não aparecer essa opção, abra o site no <b>Safari</b>."]
+  :[SHARE,ADD,`Toque em <b>Adicionar</b>. Pronto: o ícone do jogo aparece na tela do ${ipad?"iPad":"iPhone"}!`],
+android:["Abra o jogo no <b>Chrome</b>.","Toque no menu <b>⋮</b> no canto de cima.","Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b> e confirme."]};
+const steps=ios?ST.ios:android?ST.android:null;
+$("instSteps").innerHTML=steps?steps.map(x=>`<li>${x}</li>`).join(""):`<li><b>iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</li><li><b>Android:</b> no Chrome, toque no menu ⋮ e depois em Adicionar à tela inicial.</li>`;
+const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+let bip=null;
+function setInstMode(){const can=!!bip;$("instNow").hidden=!can;$("instOk").hidden=can;$("instSteps").hidden=can;
+  $("instTxt").textContent=can?"Instale o jogo no celular: ele ganha um ícone na tela, abre em tela cheia e funciona até sem internet.":"Coloque o jogo na tela de início para abrir com um toque, como um aplicativo:"}
+const openInst=()=>{setInstMode();$("inst").hidden=false;const arrow=ios&&!inApp&&!iosOther;$("inst").classList.toggle("atop",arrow&&!ipad);$("inst").classList.toggle("down",arrow&&ipad);
+  const ar=$("iosArrow");ar.className="arrow"+(ipad?" up":ios26?" right":"");$("arrowTxt").textContent=ipad?"Compartilhar fica aqui em cima":ios26?"Toque no ⋯ aqui embaixo":"Compartilhar fica aqui embaixo";ar.hidden=!arrow;store.set("adt-inst",Date.now());($("instNow").hidden?$("instOk"):$("instNow")).focus()};
+const due=()=>!standalone&&!store.get("adt-installed",0)&&Date.now()-store.get("adt-inst",0)>3*864e5;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("instBtn").textContent="📲 Instalar o jogo no celular";if(due()){clearTimeout(instTimer);openInst()}else if(!$("inst").hidden)setInstMode()});
+window.addEventListener("appinstalled",()=>{bip=null;store.set("adt-installed",1);$("iosArrow").hidden=true;$("inst").hidden=true;$("instBtn").hidden=true});
+$("instNow").addEventListener("click",async()=>{if(!bip)return;try{bip.prompt();const r=await bip.userChoice;if(r&&r.outcome==="accepted")store.set("adt-installed",1)}catch(e){}bip=null;$("inst").hidden=true});
+const closeInst=()=>{$("inst").hidden=true;$("iosArrow").hidden=true;store.set("adt-inst",Date.now())};
+$("instBtn").addEventListener("click",openInst);
+$("instOk").addEventListener("click",closeInst);
+$("instNo").addEventListener("click",closeInst);
+$("inst").addEventListener("click",e=>{if(e.target.id==="inst")closeInst()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("inst").hidden)closeInst()});
+if(standalone){$("instBtn").hidden=true;store.set("adt-installed",1)}
+var instTimer=(due()&&(ios||android))?setTimeout(openInst,android?2500:700):0;
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+/* ---------- ranking geral (funciona no site do Netlify) ---------- */
+var rankOK=false;let rkData=null,rkTab="best",rkMode=1,rkPer=10,rkFrom="s-names";
+const API="/api/ranking";
+// aparelho (só o tipo, para a contagem anônima): a = Android, i = iPhone/iPad, p = computador ou outro
+function aparelho(){const u=navigator.userAgent||"";return /android/i.test(u)?"a":/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)?"i":"p"}
+window.addEventListener("pagehide",()=>saidaStat()); // fechou o jogo no meio da partida
+function stat(b){try{fetch("/api/stat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b),keepalive:true}).catch(()=>{})}catch(e){}}
+function checkRank(){if(!/^https?:$/.test(location.protocol))return;fetch(API,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.by){rankOK=true;rkData=j;let seen=null;try{seen=sessionStorage.getItem("adt-open")}catch(e){}if(!seen){stat({e:"open",dv:aparelho(),app:standalone?1:0,noite:document.documentElement.getAttribute("data-tema")==="noite"?1:0,som:som?1:0});try{sessionStorage.setItem("adt-open","1")}catch(e){}}$("rkOpen1").hidden=false;if(!$("s-opts").hidden)drawOpts()}}).catch(()=>{})}
+function sendRank(rk){
+  const body={per:cfg.per,lvl:cfg.lvl,lg:cfgLabel(),lgs:cfg.lg,results:rk.map(r=>({name:r.name,hits:r.hits,time:Math.round(r.time),pts:r.pts}))};
+  fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{$("rkSent").textContent=j&&j.ok?"Resultado enviado para o ranking geral!":""}).catch(()=>{});
+}
+const dt=iso=>{const d=new Date(iso);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+const ptsOf=g=>g.s==null?g.h*100:g.s;
+function drawRank(){
+  for(const b of $("rkTab").children)b.setAttribute("aria-pressed",b.dataset.t===rkTab);
+  for(const b of $("rkMode").children)b.setAttribute("aria-pressed",+b.dataset.m===rkMode);
+  if(!rkData){$("rkList").innerHTML="";$("rkMsg").textContent="Carregando...";return}
+  const m=rkData.by[rkMode]||{},sec=ms=>Math.round(ms/1000)+" s";
+  let items=[];
+  if(rkTab==="best")items=(m.best||[]).map((g,i)=>({p:i+1,n:g.n,s:`${g.h}/${g.p} acertos · bônus ×${fmtM(g.x||1)} · ${dt(g.d).split(" ")[0]}`,v:ptsOf(g),u:"pontos"}));
+  else if(rkTab==="players")items=(m.players||[]).map((p,i)=>({p:i+1,n:p.n,s:`${p.games} ${p.games===1?"partida":"partidas"} · ${Math.round(p.hits/p.qs*100)}% de acerto · recorde ${p.best} pts`,v:p.pts,u:"pontos no total"}));
+  else items=(m.recent||[]).map(g=>({p:"",n:g.n,s:`${dt(g.d)} · ${g.h}/${g.p} acertos · ×${fmtM(g.x||1)}${g.g?" · "+g.g.split(" · ")[1]:""}`,v:ptsOf(g),u:"pontos"}));
+  $("rkInfo").textContent=`${m.total||0} ${m.total===1?"partida":"partidas"} e ${m.nplayers||0} ${m.nplayers===1?"jogador":"jogadores"} no modo ${rkMode===1?"fácil":"difícil"}`;
+  $("rkList").innerHTML=items.map(x=>`<li class="${x.p===1?"first":""}">${x.p?`<span class="pos">${x.p}º</span>`:""}<span class="nm">${esc(x.n)}<small>${esc(x.s)}</small></span><span class="sc">${x.v}<small>${x.u}</small></span></li>`).join("");
+  $("rkMsg").textContent=items.length?"":"Ninguém jogou neste modo ainda. Seja o primeiro!";
+}
+function openRank(from){rkFrom=from;rkMode=cfg.lvl;show("s-rank");drawRank();fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.by){rkData=j;drawRank()}}).catch(()=>{if(!rkData)$("rkMsg").textContent="Sem internet agora. Tente de novo mais tarde."})}
+$("rkOpen1").addEventListener("click",()=>openRank("s-names"));
+$("rkOpen2").addEventListener("click",()=>openRank("s-end"));
+$("rkBack").addEventListener("click",()=>{show(rkFrom);if(rkFrom==="s-names")drawNames()});
+$("rkTab").addEventListener("click",e=>{const b=e.target.closest("button");if(b){rkTab=b.dataset.t;drawRank()}});
+$("rkMode").addEventListener("click",e=>{const b=e.target.closest("button");if(b){rkMode=+b.dataset.m;drawRank()}});
+/* ---------- modo noite e som (guardados no aparelho) ---------- */
+const mqNoite=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function temaAtual(){const t=store.get("adt-tema",null);return t==="noite"||t==="dia"?t:(mqNoite&&mqNoite.matches?"noite":"dia")}
+function aplicarTema(){
+  const t=temaAtual(),b=$("temaBtn"),txt=t==="noite"?"Mudar para o modo dia":"Mudar para o modo noite";
+  document.documentElement.setAttribute("data-tema",t);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="noite"?"#070b29":"#1fb1ff";
+  b.textContent=t==="noite"?"☀️":"🌙";b.setAttribute("aria-label",txt);b.title=txt;
+}
+$("temaBtn").addEventListener("click",()=>{store.set("adt-tema",temaAtual()==="noite"?"dia":"noite");aplicarTema()});
+if(mqNoite){try{mqNoite.addEventListener("change",aplicarTema)}catch(e){}}
+aplicarTema();
+let som=store.get("adt-som",true)!==false;
+function aplicarSom(){for(const id of ["somBtn","somG"]){const b=$(id),txt=som?"Som ligado (toque para desligar)":"Som desligado (toque para ligar)";b.textContent=som?"🔊":"🔇";b.setAttribute("aria-pressed",String(som));b.setAttribute("aria-label",txt);b.title=txt}}
+for(const id of ["somBtn","somG"])$(id).addEventListener("click",()=>{som=!som;store.set("adt-som",som);aplicarSom()});
+aplicarSom();
+/* ---------- como jogar (os números vêm de LV, para ficarem sempre certos) ---------- */
+function drawHow(){
+  const f=LV[0],d=LV[1],vz=n=>n===1?"1 vez":n+" vezes";
+  const it=[
+    ["👕","Olhe a camisa","Ela tem as cores e o desenho do uniforme de um time."],
+    ["🔎","Leia as 3 dicas","País, cores e uma pista."],
+    ["👆","Escolha o time","São 5 opções e só uma está certa. Cada partida tem 20 perguntas."],
+    ["⚡","Seja rápido","Acertou: ganha de 100 a 200 pontos. Quanto mais rápido, mais pontos. Errou: 0."],
+    ["🆘","Ajuda","Tira 2 respostas erradas, de graça."],
+    ["💡","Dica extra","Mostra a cidade, o mascote ou outra pista, mas o acerto vale 50 pontos a menos."],
+    ["🙂",`Fácil: ${f.s} segundos`,`Times mais conhecidos. Pode usar a ajuda ${vz(f.h)}.`],
+    ["😎",`Difícil: ${d.s} segundos`,`Todos os times e a camisa começa embaçada. Pode usar a ajuda ${vz(d.h)}.`],
+    ["⭐","Bônus","Quanto mais campeonatos você escolhe, e mais difíceis, mais vale cada acerto. Só Brasil vale ×1."],
+    ["👨‍👩‍👧","Com amigos","Até 6 jogadores no mesmo celular. Cada um responde 20 perguntas, passando o celular na sua vez."],
+    ["🏆","Ranking geral","Se quiser, seu nome entra no ranking com todo mundo que jogou no site."]];
+  $("howL").innerHTML=it.map(([e,a,b])=>`<li><span aria-hidden="true">${e}</span><div><b>${a}</b>${b}</div></li>`).join("");
+}
+function closeHow(){$("how").hidden=true;$("howOpen").focus()}
+$("howOpen").addEventListener("click",()=>{drawHow();$("how").hidden=false;$("how").querySelector(".card").scrollTop=0;$("howOk").focus({preventScroll:true})});
+$("howOk").addEventListener("click",closeHow);
+$("how").addEventListener("click",e=>{if(e.target.id==="how")closeHow()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("how").hidden)closeHow()});
+/* ---------- relatar um problema ----------
+   O form "relato" é do Netlify Forms (precisa da detecção de formulários ligada no site);
+   o Netlify manda cada relato por e-mail para o dono. Até 5 por dia em cada aparelho (adt-rel). */
+let relDe=null;
+const sep=el=>[...el.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(": ");
+function relErr(t){$("relErr").textContent=t;$("relErr").hidden=false}
+function openRel(t){
+  relDe=t||null;
+  $("relErr").hidden=true;$("relBody").hidden=false;$("relOk").hidden=true;
+  $("relSend").disabled=false;$("relSend").textContent="Enviar";$("relMsg").value="";
+  $("relSobre").hidden=!relDe;if(relDe)$("relSobre").textContent="Sobre a pergunta: "+relDe.n;
+  $("relF").elements.tipo.value=relDe?"Dica ou time errado":"O jogo travou ou deu erro";
+  $("rel").hidden=false;$("relF").scrollTop=0;
+}
+function closeRel(){$("rel").hidden=true}
+$("relOpen").addEventListener("click",()=>openRel(null));
+$("relQ").addEventListener("click",()=>openRel(cur));
+$("relNo").addEventListener("click",closeRel);
+$("relFim").addEventListener("click",closeRel);
+$("rel").addEventListener("click",e=>{if(e.target.id==="rel")closeRel()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("rel").hidden)closeRel()});
+$("relF").addEventListener("submit",async e=>{
+  e.preventDefault();$("relErr").hidden=true;
+  if($("relMsg").value.trim().length<3){relErr("Escreva um pouquinho o que aconteceu.");return}
+  const hoje=new Date().toISOString().slice(0,10),lim=store.get("adt-rel",{}),n=lim.d===hoje?lim.n||0:0;
+  if(n>=5){relErr("Você já mandou 5 recados hoje. Tente de novo amanhã!");return}
+  const m=document.querySelector('meta[name="version"]');
+  const info=[`Versão ${m?m.content:"?"}`];
+  if(relDe){info.push(`Pergunta: ${relDe.n} (${L[relDe.l][0]}, nível ${relDe.t})`);
+    info.push("Dicas na tela: "+[...$("clues").children].map(sep).join(" | "));
+    if(!$("sabia").hidden)info.push(sep($("sabia")))}
+  else info.push("Enviado da tela inicial");
+  info.push(`Modo ${LV[cfg.lvl-1].n}`,`Tema ${document.documentElement.dataset.tema}`,navigator.userAgent.slice(0,160));
+  $("relInfo").value=info.join(" · ");
+  $("relSend").disabled=true;$("relSend").textContent="Enviando...";
+  try{
+    const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData($("relF"))).toString()});
+    if(!r.ok)throw new Error(r.status);
+    store.set("adt-rel",{d:hoje,n:n+1});if(rankOK)stat({e:"rel"});
+    $("relBody").hidden=true;$("relOk").hidden=false;$("relFim").focus({preventScroll:true});
+  }catch(x){relErr("Não deu para enviar agora. Confira a internet e tente de novo.");$("relSend").disabled=false;$("relSend").textContent="Enviar"}
+});
+/* ---------- salas online: até 10 amigos, cada um no seu celular, com as mesmas perguntas ----------
+   Servidor: /api/sala (netlify/functions/sala.mjs). O celular pergunta o estado da sala de tempos em tempos.
+   O dono da sala sorteia as 20 perguntas (time, 5 opções e pista) e todos começam juntos (contagem 3, 2, 1). */
+const SAPI="/api/sala",VER=(document.querySelector('meta[name="version"]')||{}).content||"";
+const TN=new Map(T.map(t=>[t.n,t]));
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+let on=null,optsSala=null,pollT=0,meuNome="";
+async function salaPost(b){
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch(SAPI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({ver:VER},b))});
+      if(!/json/.test(r.headers.get("content-type")||""))return {ok:false,error:"O jogo online só funciona no site do jogo."};
+      const j=await r.json();
+      if(j.cod==="ocupada"&&i<2){await espera(400+Math.random()*700);continue}
+      return j;
+    }catch(e){if(i===2)return {ok:false,cod:"rede",error:"Sem internet agora. Confira a conexão e tente de novo."};await espera(800)}
+  }
+}
+async function salaGet(c){try{const r=await fetch(SAPI+"?c="+c,{cache:"no-store"});return await r.json()}catch(e){return {ok:false,cod:"rede"}}}
+function guardarSessao(){try{if(on)sessionStorage.setItem("adt-sala",JSON.stringify({c:on.c,id:on.id,tk:on.tk}));else sessionStorage.removeItem("adt-sala")}catch(e){}}
+function atualizar(sala){if(on&&sala){on.sala=sala;on.off=sala.agora-Date.now()}}
+const souDono=()=>!!(on&&on.sala&&on.sala.host===on.id);
+const euNaSala=()=>on&&on.sala&&on.sala.p.find(p=>p.id===on.id);
+function rotuloSala(s){const k={lvl:cfg.lvl,lg:cfg.lg};cfg.lvl=s.lvl;cfg.lg=s.lgs;const t=cfgLabel();cfg.lvl=k.lvl;cfg.lg=k.lg;return t}
+function onErro(t){$("onErr").textContent=t;$("onErr").hidden=false}
+function nomeOnline(){
+  const n=$("onNome").value.trim().replace(/\s+/g," ");
+  const w=n?nameProblem(n):"Digite seu nome para os amigos saberem quem é você.";
+  if(w){onErro(w);$("onNome").focus();return null}
+  return n;
+}
+function abrirOnline(cod){
+  if(!$("onNome").value)$("onNome").value=(names.find(n=>n.trim())||"").trim();
+  if(cod)$("onCod").value=cod;
+  $("onErr").hidden=true;show("s-sala");
+}
+$("onOpen").addEventListener("click",()=>abrirOnline());
+$("onVoltar").addEventListener("click",()=>{drawNames();show("s-names")});
+$("onNome").addEventListener("input",()=>{$("onErr").hidden=true});
+$("onCod").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);$("onErr").hidden=true});
+$("onCod").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();entrarSala()}});
+$("onCriar").addEventListener("click",()=>{const n=nomeOnline();if(!n)return;meuNome=n;optsSala="criar";drawOpts();show("s-opts")});
+$("onEntrar").addEventListener("click",()=>entrarSala());
+function entrouNaSala(j){
+  const eu=j.sala.p.find(p=>p.id===j.id);
+  on={c:j.sala.c,id:j.id,tk:j.tk,nome:eu?eu.n:meuNome,sala:j.sala,off:j.sala.agora-Date.now(),jogo:j.sala.st==="espera"?0:j.sala.jogo,fila:null,enviando:false,esperaFim:false};
+  names=[on.nome];guardarSessao();abrirLobby();
+}
+async function criarSala(){
+  if(!cfg.lg.length)return;
+  store.set("adt-cfg2",cfg);
+  $("go").disabled=true;$("go").textContent="Criando a sala...";
+  const j=await salaPost({a:"criar",nome:meuNome,lvl:cfg.lvl,lgs:cfg.lg});
+  $("go").disabled=false;optsSala=null;
+  if(!j.ok){show("s-sala");onErro(j.error||"Não deu para criar a sala agora.");return}
+  if(rankOK)stat({e:"sala"});
+  entrouNaSala(j);
+}
+async function entrarSala(){
+  const n=nomeOnline();if(!n)return;
+  const c=$("onCod").value.replace(/\D/g,"");
+  if(c.length!==5){onErro("O código da sala tem 5 números.");$("onCod").focus();return}
+  meuNome=n;$("onEntrar").disabled=true;$("onEntrar").textContent="...";
+  const j=await salaPost({a:"entrar",c,nome:n});
+  $("onEntrar").disabled=false;$("onEntrar").textContent="Entrar";
+  if(!j.ok){onErro(j.error||"Não deu para entrar agora.");return}
+  entrouNaSala(j);
+}
+function abrirLobby(){show("s-lobby");desenharLobby();agendar(0)}
+function desenharLobby(){
+  const s=on.sala,dn=souDono(),host=s.p.find(p=>p.id===s.host);
+  $("lbCod").textContent=s.c;
+  on.conv=`⚽ Bora jogar Adivinhe o Time comigo? Entre na minha sala!\nCódigo da sala: ${s.c}\n${SITE}/?sala=${s.c}`;
+  $("lbWa").href="https://wa.me/?text="+encodeURIComponent(on.conv);
+  $("lbN").textContent=s.p.length;
+  $("lbList").innerHTML=s.p.map(p=>`<li><span aria-hidden="true">${p.id===s.host?"👑":"⚽"}</span><span>${esc(p.n)}${p.id===on.id?" <small>(você)</small>":""}${p.id===s.host?" <small>· dono da sala</small>":""}</span>${dn&&p.id!==on.id&&s.st!=="jogo"?`<button data-tirar="${esc(p.id)}" aria-label="Tirar ${esc(p.n)} da sala">✕</button>`:""}</li>`).join("");
+  $("lbCfg").textContent=rotuloSala(s);
+  $("lbGo").hidden=!dn;$("lbOpts").hidden=!dn||s.st==="jogo";
+  const poucos=s.p.length<2;
+  $("lbGo").disabled=poucos||s.st==="jogo";
+  $("lbGo").textContent=s.st==="jogo"?"Partida acontecendo...":poucos?"Esperando amigos entrarem...":`Começar (${s.p.length} jogadores)`;
+  $("lbMsg").textContent=s.st==="jogo"?"Os outros ainda estão jogando. Espere a próxima partida.":dn?(poucos?"Mande o código para pelo menos um amigo.":""):`Esperando ${host?host.n:"o dono da sala"} começar a partida...`;
+}
+function agendar(ms){clearTimeout(pollT);pollT=setTimeout(puxar,ms)}
+async function puxar(){
+  if(!on)return;
+  const noLobby=!$("s-lobby").hidden,noFim=!$("s-end").hidden&&on.esperaFim;
+  if(!noLobby&&!noFim)return;
+  if(document.hidden){agendar(3000);return}
+  const j=await salaGet(on.c);
+  if(!on)return;
+  if(!j.ok){if(j.cod==="nao"){perdeuSala("A sala fechou.");return}agendar(4000);return}
+  atualizar(j.sala);
+  if(!euNaSala()){perdeuSala("Você saiu da sala.");return}
+  const s=j.sala;
+  if(s.st==="jogo"&&s.jogo!==on.jogo&&(noLobby||noFim)){comecarOnline();return}
+  if(noLobby){desenharLobby();agendar(2500);return}
+  desenharPlacar();
+  if(s.st==="jogo"){agendar(2500);return}
+  if(!on.fimEm)on.fimEm=Date.now();
+  // depois do fim, continua perguntando por 5 min (mais devagar depois de 1min30) para entrar sozinho na próxima partida;
+  // depois disso para (o botão "Voltar para a sala" continua funcionando)
+  const passou=Date.now()-on.fimEm;
+  if(passou<300e3)agendar(passou<90e3?3500:8000);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&on)agendar(0)});
+$("lbList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-tirar]");if(!b||!on)return;
+  b.disabled=true;
+  const j=await salaPost({a:"tirar",c:on.c,id:on.id,tk:on.tk,alvo:b.dataset.tirar});
+  if(j.ok){atualizar(j.sala);desenharLobby()}else{$("lbMsg").textContent=j.error;b.disabled=false}
+});
+$("lbCopy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(on.conv);$("lbCopied").textContent="Convite copiado! É só colar para o seu amigo."}
+  catch(e){$("lbCopied").textContent="Não deu para copiar. Fale o código: "+on.c}
+});
+$("lbSair").addEventListener("click",()=>sairSala());
+$("lbOpts").addEventListener("click",()=>{if(!souDono())return;cfg.lvl=on.sala.lvl;cfg.lg=on.sala.lgs.slice();optsSala="mudar";drawOpts();show("s-opts")});
+async function mudarOpcoesSala(){
+  if(!cfg.lg.length)return;
+  $("go").disabled=true;
+  const j=await salaPost({a:"opcoes",c:on.c,id:on.id,tk:on.tk,lvl:cfg.lvl,lgs:cfg.lg});
+  $("go").disabled=false;optsSala=null;
+  if(j.ok)atualizar(j.sala);
+  abrirLobby();if(!j.ok)$("lbMsg").textContent=j.error;
+}
+// o dono sorteia as perguntas: mesmo rodízio do jogo, 20 times, 5 opções e a pista de cada um
+function montarPerguntas(){
+  const p=pool(),seen=store.get("adt-seen",{}),gn=store.get("adt-seq",0)+1;
+  let order=shuffle(p).sort((a,b)=>(seen[a.n]||0)-(seen[b.n]||0)),pick=[];
+  while(pick.length<cfg.per){if(!order.length)order=shuffle(p);pick.push(order.shift())}
+  pick=shuffle(pick);pick.forEach(t=>{seen[t.n]=gn});
+  store.set("adt-seen",seen);store.set("adt-seq",gn);
+  return pick.map(t=>({n:t.n,o:options(t).map(o=>o.n),h:pistaDe(t)}));
+}
+$("lbGo").addEventListener("click",async()=>{
+  if(!souDono())return;
+  const s=on.sala;cfg.lvl=s.lvl;cfg.lg=s.lgs.slice();names=[on.nome];
+  $("lbGo").disabled=true;$("lbGo").textContent="Começando...";
+  const j=await salaPost({a:"comecar",c:on.c,id:on.id,tk:on.tk,lvl:s.lvl,lgs:s.lgs,Q:montarPerguntas()});
+  if(!j.ok){desenharLobby();$("lbMsg").textContent=j.error;return}
+  if(rankOK)stat({e:"salajogo",ns:j.sala.p.length});
+  atualizar(j.sala);comecarOnline();
+});
+function comecarOnline(){
+  const s=on.sala;
+  const qs=s.Q.map(q=>({p:0,t:TN.get(q.n),o:q.o.map(n=>TN.get(n)),h:q.h}));
+  if(qs.some(q=>!q.t||q.o.some(x=>!x))){perdeuSala("Seu jogo está desatualizado. Feche e abra o jogo de novo.");return}
+  clearTimeout(pollT);
+  on.jogo=s.jogo;on.esperaFim=false;on.fimEm=0;on.festa=false;on.fila=null;
+  cfg.lvl=s.lvl;cfg.lg=s.lgs.slice();cfg.per=20;names=[on.nome];
+  Q=qs;qi=0;res=[{name:on.nome,hits:0,pts:0,time:0,helps:LV[cfg.lvl-1].h,n:0,miss:[]}];novoJogoStat();
+  // contagem até a hora marcada pelo servidor (todos começam juntos)
+  const alvo=Math.min(s.t0-on.off,Date.now()+7000);
+  $("cnt").hidden=false;
+  const passo=()=>{
+    if(!on){$("cnt").hidden=true;return}
+    const falta=alvo-Date.now();
+    if(falta<=0){$("cnt").hidden=true;show("s-game");render();return}
+    $("cntN").textContent=Math.ceil(falta/1000);setTimeout(passo,150);
+  };
+  passo();
+}
+// cada resposta atualiza o placar da sala (só a mais recente importa)
+function enviarJogada(){
+  const r=res[0];
+  on.fila={a:"jogada",c:on.c,id:on.id,tk:on.tk,jogo:on.jogo,q:r.n,h:r.hits,s:r.pts,t:Math.round(r.time),fim:r.n>=cfg.per};
+  if(!on.enviando)despachar();
+}
+async function despachar(){
+  if(!on||!on.fila)return;
+  on.enviando=true;const b=on.fila;on.fila=null;
+  const j=await salaPost(b);
+  if(!on)return;
+  on.enviando=false;
+  if(j&&j.ok){atualizar(j.sala);if(on.esperaFim&&!$("s-end").hidden)desenharPlacar()}
+  if(on.fila)despachar();
+}
+function fimOnline(){
+  $("salaBox").hidden=!on;$("rank").hidden=!!on;
+  $("again").disabled=false;
+  $("again").textContent=on?(souDono()?"Nova partida na sala":"Voltar para a sala"):"Jogar de novo";
+  $("change").textContent=on?"Sair da sala":"Mudar opções";
+  if(!on)return;
+  on.esperaFim=true;on.fimEm=0;desenharPlacar();agendar(1500);
+}
+function desenharPlacar(){
+  const s=on.sala,fim=s.st!=="jogo";
+  const ps=s.p.slice().sort((a,b)=>b.s-a.s||b.h-a.h);
+  let pos=0;ps.forEach((p,i)=>{if(i===0||p.s!==ps[i-1].s||p.h!==ps[i-1].h)pos=i+1;p.pos=pos});
+  $("salaT").textContent=`Placar da sala ${s.c}`;
+  $("salaRank").innerHTML=ps.map(p=>`<li class="${p.pos===1&&fim?"first ":""}${p.id===on.id?"eu":""}"><span class="pos">${p.pos}º</span><span class="nm">${esc(p.n)}${p.id===on.id?" (você)":""}<small>${p.h}/${cfg.per} acertos · ${p.out?"saiu":p.fim?"terminou":`jogando (${p.q}/${cfg.per})`}</small></span><span class="sc">${p.s}<small>pontos</small></span></li>`).join("");
+  const falta=s.p.filter(p=>!p.fim&&!p.out);
+  if(souDono()){$("again").disabled=!fim;$("again").textContent=fim?"Nova partida na sala":"Esperando todos..."}
+  if(!fim){$("salaMsg").textContent="Esperando terminar: "+falta.map(p=>p.n).join(", ");return}
+  const tops=ps.filter(p=>p.pos===1),top=tops[0];
+  $("salaMsg").textContent=s.st==="espera"&&!souDono()?"O dono abriu a sala para outra partida! Toque em Voltar para a sala.":tops.length>1?"Deu empate! 🤝":top.id===on.id?"🏆 Você venceu!":`🏆 ${top.n} venceu!`;
+  if(on.festa)return;
+  on.festa=true;
+  $("eTitle").textContent=tops.length>1?"Empate!":top.id===on.id?"Você venceu!":`${top.n} venceu!`;
+  const med=["🥇","🥈","🥉"];
+  shareTxt=`⚽ Adivinhe o Time · sala online\n${rotuloSala(s)}\n\n${ps.map(p=>`${med[p.pos-1]||p.pos+"º"} ${p.n}: ${p.s} pontos (${p.h}/${cfg.per})`).join("\n")}\n\n${tops.length>1?"Deu empate!":top.n+" venceu! 🏆"}\n\nJogue também: ${SITE}`;
+  $("wa").href="https://wa.me/?text="+encodeURIComponent(shareTxt);
+  confetti(70);
+}
+async function voltarSala(){
+  if(!on)return;
+  if(souDono()&&on.sala.st!=="espera"){
+    $("again").disabled=true;
+    const j=await salaPost({a:"denovo",c:on.c,id:on.id,tk:on.tk});
+    $("again").disabled=false;
+    if(j.ok)atualizar(j.sala);else if(j.cod==="nao"){perdeuSala("A sala fechou.");return}
+  }
+  on.esperaFim=false;abrirLobby();
+}
+function limparOnline(){
+  clearTimeout(pollT);on=null;guardarSessao();$("cnt").hidden=true;
+  names=store.get("adt-names",[""]);
+  const c2=store.get("adt-cfg2",{});
+  if(Array.isArray(c2.lg))cfg.lg=c2.lg.filter(k=>L[k]);
+  if(LV[c2.lvl-1])cfg.lvl=c2.lvl;
+  $("salaBox").hidden=true;$("rank").hidden=false;
+}
+function sairSala(){const o=on;limparOnline();if(o)salaPost({a:"sair",c:o.c,id:o.id,tk:o.tk});drawNames();show("s-names")}
+function perdeuSala(msg){limparOnline();show("s-sala");onErro(msg)}
+// link de convite (?sala=12345) e volta para a sala se a página recarregar
+(async()=>{
+  if(!/^https?:$/.test(location.protocol))return;
+  const conv=new URLSearchParams(location.search).get("sala");
+  if(conv!==null)try{history.replaceState(null,"",location.pathname)}catch(e){}
+  let ses=null;try{ses=JSON.parse(sessionStorage.getItem("adt-sala")||"null")}catch(e){}
+  if(ses&&ses.c&&ses.id){
+    const j=await salaPost({a:"entrar",c:ses.c,id:ses.id,tk:ses.tk});
+    if(j.ok&&j.sala.st!=="jogo"){meuNome="";entrouNaSala(j);return}
+    if(j.ok)salaPost({a:"sair",c:ses.c,id:ses.id,tk:ses.tk}); // a partida seguiu sem ele
+    try{sessionStorage.removeItem("adt-sala")}catch(e){}
+  }
+  if(conv&&/^\d{5}$/.test(conv)&&$("s-names").hidden===false)abrirOnline(conv);
+})();
+checkRank();
+drawNames();
+}
+</script>
+</body>
+</html>
