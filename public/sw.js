@@ -1,5 +1,5 @@
 // Adivinhe o time: funciona sem internet e pega a versão nova quando estiver online
-const CACHE = "adivinhe-v26";
+const CACHE = "adivinhe-v27";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {

@@ -5,7 +5,7 @@ Jogo de quiz de futebol para crianças, em português do Brasil. A criança vê 
 - Site: https://adivinhe-o-time.netlify.app
 - Código aberto (MIT): https://github.com/marcoscaxias83/adivinhe-o-time (público: nunca colocar senha, e-mail ou dado pessoal no código; `divulgacao/`, `.claude/` e o texto do pedido ao Netlify ficam fora pelo `.gitignore`). Commits usam o e-mail noreply do GitHub (config local do repositório).
 - Admin: https://adivinhe-o-time.netlify.app/admin
-- Versão atual: **26**
+- Versão atual: **27**
 - Desenvolvedor exibido no jogo: "pai do Pereira"
 
 ## Estrutura
