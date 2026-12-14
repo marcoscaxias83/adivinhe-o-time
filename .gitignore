@@ -6,3 +6,6 @@ node_modules
 .claude/
 divulgacao/
 pedido-netlify-open-source.txt
+
+# ZIPs de cópia do projeto
+*.zip
