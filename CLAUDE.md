@@ -22,8 +22,11 @@ adivinhe-o-time/              (o nome da pasta não importa para o publicar)
 ├─ netlify.toml               publish = "public", functions = "netlify/functions", redirect /admin, headers
 ├─ package.json               dependência: @netlify/blobs
 ├─ public/
-│  ├─ index.html              o jogo inteiro (HTML + CSS + JS + dados, arquivo único)
-│  ├─ admin.html              painel do admin (arquivo único)
+│  ├─ index.html              estrutura das telas (HTML), formulário de relato e o script do tema no <head>
+│  ├─ estilo.css              visual do jogo (dia e noite)
+│  ├─ times.js                os times e as dicas (D, TT, PL, SLV, L, cores) — carregado antes de jogo.js
+│  ├─ jogo.js                 a lógica do jogo (telas, perguntas, pontos, ranking, salas)
+│  ├─ admin.html, admin.css, admin.js   painel do admin
 │  ├─ sw.js                   service worker (offline + atualização)
 │  ├─ manifest.webmanifest    PWA
 │  └─ icon-180.png, icon-192.png, icon-512.png
@@ -34,7 +37,9 @@ adivinhe-o-time/              (o nome da pasta não importa para o publicar)
    └─ sala.mjs                GET/POST /api/sala (salas online)
 ```
 
-Sem build e sem framework: `public/` é servido como está. Mantenha os arquivos HTML autocontidos, sem bibliotecas externas (só Google Fonts: Lilita One + Nunito).
+Sem build e sem framework: `public/` é servido como está. Sem bibliotecas externas (só Google Fonts: Lilita One + Nunito).
+
+**Arquivos separados com versão no endereço:** o `index.html` chama `estilo.css?v=N`, `times.js?v=N` e `jogo.js?v=N` (o admin, `admin.css?v=N` e `admin.js?v=N`). O `publicar` troca o N junto com a versão; o `netlify.toml` deixa esses arquivos guardados no navegador por 1 ano (`immutable`), e o `sw.js` guarda os do jogo para funcionar offline. **Arquivo novo de CSS/JS:** chamar com `?v=N`, acrescentar em `LUGARES` e `JS_JOGO`/`JS_ADMIN` (`verificar.mjs`), no `CORE` do `sw.js` e no `netlify.toml`. Para testar local, o servidor precisa mandar `.css` como `text/css`.
 
 ## Como publicar (automático)
 
@@ -63,9 +68,9 @@ Outras informações:
 - No PowerShell, `npm` e `netlify` podem ser bloqueados (scripts .ps1): use `npm.cmd` e `netlify.cmd`. O `publicar.cmd` não tem esse problema.
 - O dono numera as versões em sequência (v18, v19…).
 
-## index.html — organização
+## Organização do jogo (index.html, estilo.css, jogo.js)
 
-O arquivo é dividido por telas. Cada tela tem um `<style>` próprio logo antes do seu HTML, e o tema infantil fica num `<style>` grande antes do `<script>` final (ele sobrescreve os estilos anteriores). Logo depois vem o `<style>` do **modo noite** (estádio à noite), com regras `:root[data-tema=noite] ...`.
+O `index.html` tem o HTML das telas, na ordem. O `estilo.css` segue a mesma ordem: um bloco por tela, depois o tema infantil (sobrescreve os anteriores) e, no fim, o **modo noite** (estádio à noite), com regras `:root[data-tema=noite] ...`. A ordem dos blocos importa.
 
 **Dia e noite:** o atributo `data-tema="dia"|"noite"` no `<html>` é aplicado por um pequeno `<script>` no `<head>` (evita piscar). Sem escolha salva, segue o modo escuro do celular (`prefers-color-scheme`); o botão 🌙/☀️ salva a escolha em `adt-tema`. No modo noite, `--ink` continua sendo a cor das bordas e sombras e o texto usa `--txt`. **Ao criar um elemento com fundo claro fixo, acrescentar a versão dele no bloco do modo noite.** As cores das camisas não mudam; atrás da camisa há uma luz para camisas escuras aparecerem.
 
@@ -82,9 +87,9 @@ Telas (só uma visível por vez, via `show(id)`):
 - `#rel`: "Relatar um problema" (ver abaixo); também abre pelo link "Achou um erro nesta pergunta?" depois de cada resposta, já com o time da pergunta
 - `#inst`: aviso de instalação (Android: `beforeinstallprompt`; iPhone: passos com seta)
 
-O script fica todo dentro de um bloco `{ ... }` no fim do `<body>`.
+O código fica em `jogo.js`, todo dentro de um bloco `{ ... }`; os dados vêm de `times.js` (constantes globais, carregado antes).
 
-## Dados dos times (302 times)
+## Dados dos times (302 times) — `public/times.js`
 
 Array `D`, uma linha por time:
 
@@ -135,7 +140,7 @@ variedade: 1 liga 1 · 2 → 1.1 · 3 → 1.2 · 4-5 → 1.3 · 6-8 → 1.45 · 
 // só Brasil ×1 · Brasil+Europa ×1,7 · todos ×2,19
 ```
 
-**`LW` e a função `mult` existem em `index.html` e em `netlify/functions/ranking.mjs`. Ao mudar uma, mudar a outra.** (o `verificar` compara as duas em todas as combinações de campeonatos). Se a regra de pontos mudar de forma incompatível, aumentar `SCORE_V` no servidor (as partidas antigas deixam de entrar no ranking, mas continuam no admin).
+**`LW` e a função `mult` existem em `jogo.js` e em `netlify/functions/ranking.mjs`. Ao mudar uma, mudar a outra.** (o `verificar` compara as duas em todas as combinações de campeonatos). Se a regra de pontos mudar de forma incompatível, aumentar `SCORE_V` no servidor (as partidas antigas deixam de entrar no ranking, mas continuam no admin).
 
 ## Nomes (adequados para crianças)
 
@@ -176,7 +181,7 @@ Cada função exporta a lógica testável (`handle`, `handleStat`, `handleAdmin`
 
 ## PWA e service worker
 
-- `sw.js`: página inicial com rede primeiro (cai na cópia salva se estiver offline); ícones, manifesto e fontes com cache e atualização por trás; **nunca** guarda `/api/*` nem `/admin`.
+- `sw.js`: página inicial com rede primeiro (cai na cópia salva se estiver offline); `estilo.css`, `times.js` e `jogo.js` com `?v=N` guardados na instalação e usados direto da cópia (o endereço muda a cada versão); ícones, manifesto e fontes com cache e atualização por trás; **nunca** guarda `/api/*` nem `/admin`.
 - `manifest.webmanifest`: `start_url "./"`, `display "standalone"`, tema `#1fb1ff`.
 - iPhone não tem instalação automática: o aviso mostra passos e uma seta (iOS 26+: botão ⋯ embaixo à direita; iOS antigo: Compartilhar no meio; iPad: em cima). O aviso volta a cada 3 dias até instalar.
 - O selo "Powered by Netlify" fica no canto de baixo: o `body` tem espaço extra embaixo para ele não cobrir botões. Não esconder o selo por código.

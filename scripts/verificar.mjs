@@ -16,6 +16,9 @@ export const LUGARES = [
   { arq: "public/index.html", nome: "index.html, <meta name=\"version\">", re: /(<meta name="version" content=")(\d+)(">)/g, qtd: [1, 1] },
   { arq: "public/index.html", nome: "index.html, \"Versão N\" (tela inicial e resultado)", re: /(<span class="ver">Versão )(\d+)(<\/span>)/g, qtd: [2, 2] },
   { arq: "public/sw.js", nome: "sw.js, CACHE", re: /(const CACHE = "adivinhe-v)(\d+)(")/g, qtd: [1, 1] },
+  { arq: "public/sw.js", nome: "sw.js, arquivos guardados (?v=N)", re: /(\.\/(?:estilo\.css|times\.js|jogo\.js)\?v=)(\d+)(")/g, qtd: [3, 3] },
+  { arq: "public/index.html", nome: "index.html, estilo.css/times.js/jogo.js (?v=N)", re: /((?:estilo\.css|times\.js|jogo\.js)\?v=)(\d+)(")/g, qtd: [3, 3] },
+  { arq: "public/admin.html", nome: "admin.html, admin.css/admin.js (?v=N)", re: /((?:admin\.css|admin\.js)\?v=)(\d+)(")/g, qtd: [2, 2] },
   { arq: "package.json", nome: "package.json, version", re: /("version":\s*")(\d+)(\.\d+\.\d+")/g, qtd: [1, 1], depois: '.0.0"' },
   { arq: "LEIA-ME.txt", nome: "LEIA-ME.txt, título", re: /(ADIVINHE O TIME — VERSÃO )(\d+)()/g, qtd: [1, 1] },
   { arq: "LEIA-ME.txt", nome: "LEIA-ME.txt, nome da pasta", re: /(adivinhe-o-time-v)(\d+)()/g, qtd: [0, 20] },
@@ -24,6 +27,8 @@ export const LUGARES = [
 ];
 
 const ler = (root, arq) => readFileSync(join(root, arq), "utf8");
+// arquivos de código do jogo, na ordem em que o index.html carrega
+export const JS_JOGO = ["public/times.js", "public/jogo.js"], JS_ADMIN = ["public/admin.js"];
 
 // Lê o número da versão em cada lugar. Devolve { versoes: [{nome, numeros}], erros: [] }
 export function lerVersoes(root = ROOT) {
@@ -87,6 +92,20 @@ export function verificar(root = ROOT) {
 
   // 2) sintaxe do JavaScript
   const index = ler(root, "public/index.html"), ranking = ler(root, "netlify/functions/ranking.mjs");
+  const codigoJogo = [...scriptsInline(index), ...JS_JOGO.filter(a => existsSync(join(root, a))).map(a => ler(root, a))].join("\n");
+  // cada arquivo separado precisa estar no index.html/admin.html e, os do jogo, guardados no sw.js (para funcionar offline)
+  const sw = ler(root, "public/sw.js");
+  for (const [html, arqs] of [["public/index.html", [...JS_JOGO, "public/estilo.css"]], ["public/admin.html", [...JS_ADMIN, "public/admin.css"]]]) {
+    const h = ler(root, html);
+    for (const a of arqs) {
+      const nome = a.replace("public/", "");
+      if (!existsSync(join(root, a))) erros.push(`Arquivo não encontrado: ${a}`);
+      else if (!h.includes(`"${nome}?v=`)) erros.push(`${html} não carrega ${nome} (com "?v=N")`);
+      else if (html.endsWith("index.html") && !sw.includes(`"./${nome}?v=`)) erros.push(`sw.js não guarda ${nome} (o jogo não abriria sem internet)`);
+    }
+  }
+  const ordem = JS_JOGO.map(a => index.indexOf(a.replace("public/", "") + "?v="));
+  if (ordem.every(i => i >= 0) && ordem.some((i, k) => k && i < ordem[k - 1])) erros.push("index.html precisa carregar times.js antes de jogo.js");
   // salas online: o servidor da sala usa as mesmas regras de nome e bônus do ranking, e o limite de jogadores é o mesmo na tela
   if (existsSync(join(root, "netlify/functions/sala.mjs"))) {
     const sala = ler(root, "netlify/functions/sala.mjs");
@@ -124,20 +143,28 @@ export function verificar(root = ROOT) {
       }
     }
   }
+  for (const arq of [...JS_JOGO, ...JS_ADMIN]) {
+    if (!existsSync(join(root, arq))) continue;
+    try { new vm.Script(ler(root, arq), { filename: arq }); }
+    catch (e) {
+      const onde = (String(e.stack).split("\n")[0].match(/:(\d+)$/) || [])[1];
+      erros.push(`Erro de JavaScript em ${arq}${onde ? `, linha ${onde}` : ""}: ${e.message}`);
+    }
+  }
   const funcs = readdirSync(join(root, "netlify/functions")).filter(f => /\.m?js$/.test(f));
   for (const f of funcs) {
     const r = spawnSync(process.execPath, ["--check", join(root, "netlify/functions", f)], { encoding: "utf8" });
     if (r.status !== 0) erros.push(`Erro de JavaScript em netlify/functions/${f}:\n${(r.stderr || "").trim().split("\n").slice(0, 6).join("\n")}`);
   }
-  if (!erros.some(e => e.startsWith("Erro de JavaScript"))) ok.push(`JavaScript sem erro de sintaxe (index.html, admin.html e ${funcs.length} funções)`);
+  if (!erros.some(e => e.startsWith("Erro de JavaScript"))) ok.push(`JavaScript sem erro de sintaxe (times.js, jogo.js, admin.js, os HTML e ${funcs.length} funções)`);
 
   // 3) dados dos times
   let dados = null;
   tentar("Não consegui ler os dados dos times (D, TT, PL, SLV)", () => {
-    const code = scriptsInline(index).join("\n");
-    const ini = code.indexOf("const R="), fim = code.indexOf("const T=D.map(");
-    if (ini < 0 || fim < 0) throw new Error("não achei 'const R=' ou 'const T=D.map(' no index.html");
-    dados = rodarJS(code.slice(ini, fim) + "\n;({L,GROUPS,D,TT,PL,SLV})");
+    const code = codigoJogo;
+    if (!existsSync(join(root, "public/times.js"))) throw new Error("não achei public/times.js");
+    if (!code.includes("const T=D.map(")) throw new Error("não achei 'const T=D.map(' em jogo.js");
+    dados = rodarJS(ler(root, "public/times.js") + "\n;({L,GROUPS,D,TT,PL,SLV})");
     const cores = new Set([...pegarLinha(code, /const R=.*$/m).matchAll(/\b[A-Z]{1,2}="(#[0-9a-fA-F]{3,8})"/g)].map(m => m[1]));
     const { L, D, TT, PL, SLV } = dados;
     const PADROES = new Set(["solid", "v", "h", "d", "half", "dh", "check", "cross", "vc", "vee", "band"]);
@@ -189,14 +216,14 @@ export function verificar(root = ROOT) {
 
   // 4) regras que existem no jogo e no servidor
   tentar("Bônus (LW e mult)", () => {
-    const code = scriptsInline(index).join("\n");
+    const code = codigoJogo;
     const lwJ = rodarJS("(" + code.match(/const LW\s*=\s*(\{[^}]*\})/)[1] + ")");
     const lwS = rodarJS("(" + ranking.match(/const LW\s*=\s*(\{[^}]*\})/)[1] + ")");
     if (JSON.stringify(Object.entries(lwJ).sort()) !== JSON.stringify(Object.entries(lwS).sort()))
-      return erros.push("LW (pesos dos campeonatos) diferente entre index.html e ranking.mjs");
+      return erros.push("LW (pesos dos campeonatos) diferente entre jogo.js e ranking.mjs");
     if (dados) {
       const semPeso = Object.keys(dados.L).filter(k => !lwJ[k]);
-      if (semPeso.length) erros.push(`Campeonato(s) sem peso no LW: ${semPeso.join(", ")} (mude em index.html e em ranking.mjs)`);
+      if (semPeso.length) erros.push(`Campeonato(s) sem peso no LW: ${semPeso.join(", ")} (mude em jogo.js e em ranking.mjs)`);
     }
     const multJ = rodarJS(`const LW=${JSON.stringify(lwJ)};${pegarFuncao(code, "mult")};mult`);
     const multS = rodarJS(`const LW=${JSON.stringify(lwS)};${pegarFuncao(ranking, "mult")};mult`);
@@ -210,11 +237,11 @@ export function verificar(root = ROOT) {
   });
 
   tentar("Regras de nome (nameProblem e cleanName)", () => {
-    const code = scriptsInline(index).join("\n");
+    const code = codigoJogo;
     const arr = (src, n) => rodarJS(src.match(new RegExp(`const ${n}\\s*=\\s*(\\[[^\\]]*\\])`))[1]);
     const [bl1, bw1, bl2, bw2] = [arr(code, "BADL"), arr(code, "BADW"), arr(ranking, "BADL"), arr(ranking, "BADW")];
-    if (!mesmoConjunto(bl1, bl2)) erros.push("Lista BADL (palavrões) diferente entre index.html e ranking.mjs");
-    if (!mesmoConjunto(bw1, bw2)) erros.push("Lista BADW (palavras proibidas) diferente entre index.html e ranking.mjs");
+    if (!mesmoConjunto(bl1, bl2)) erros.push("Lista BADL (palavrões) diferente entre jogo.js e ranking.mjs");
+    if (!mesmoConjunto(bw1, bw2)) erros.push("Lista BADW (palavras proibidas) diferente entre jogo.js e ranking.mjs");
     const jogo = rodarJS(`const BADL=${JSON.stringify(bl1)},BADW=${JSON.stringify(bw1)};${pegarLinha(code, /const nrm\s*=.*$/m)};${pegarFuncao(code, "nameProblem")};nameProblem`);
     const serv = rodarJS(`const BADL=${JSON.stringify(bl2)},BADW=${JSON.stringify(bw2)};${pegarLinha(ranking, /const norm\s*=.*$/m)};${pegarFuncao(ranking, "cleanName")};cleanName`);
     const testes = ["Pedro", "Ana Clara", "João Pedro", "Zé", "A", "Jo", "Bruno10", "Maria!", "Caaarlos", "Ana Maria Joana Luiza", "Maximiliano Jr", "Lia 😀",
@@ -225,7 +252,7 @@ export function verificar(root = ROOT) {
   });
 
   tentar("Tempo por pergunta", () => {
-    const code = scriptsInline(index).join("\n");
+    const code = codigoJogo;
     const LV = rodarJS(code.match(/const LV\s*=\s*(\[.*?\]);/)[1]);
     const lim = ranking.match(/per\s*\*\s*(\d+)000/);
     if (lim && LV.some(v => v.s > +lim[1])) erros.push(`Um nível tem mais de ${lim[1]} s por pergunta, e o servidor recusa partidas acima disso (ranking.mjs)`);

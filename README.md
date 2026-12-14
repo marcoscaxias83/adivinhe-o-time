@@ -17,7 +17,7 @@ npm install
 netlify dev
 ```
 
-As funções do servidor ficam em `netlify/functions/` (Netlify Functions + Netlify Blobs). O guia completo do código está em [CLAUDE.md](CLAUDE.md). Antes de enviar uma mudança, rode `node scripts/verificar.mjs`.
+Os times e as dicas ficam em `public/times.js`; o jogo em `public/jogo.js` e o visual em `public/estilo.css`. As funções do servidor ficam em `netlify/functions/` (Netlify Functions + Netlify Blobs). O guia completo do código está em [CLAUDE.md](CLAUDE.md). Antes de enviar uma mudança, rode `node scripts/verificar.mjs`.
 
 ## Como ajudar
 

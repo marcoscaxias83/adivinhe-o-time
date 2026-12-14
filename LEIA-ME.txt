@@ -66,8 +66,9 @@ O QUE TEM NA PASTA
 - publicar.cmd         -> publica o jogo (dois cliques)
 - verificar.cmd        -> só confere o jogo, sem publicar
 - scripts/             -> o que o publicar e o verificar fazem por dentro
-- public/              -> o jogo (index.html, ícones, manifesto, sw.js)
-- public/admin.html    -> painel do admin
+- public/              -> o jogo (index.html, estilo.css, times.js com os times e dicas,
+                          jogo.js, ícones, manifesto, sw.js)
+- public/admin.*       -> painel do admin (admin.html, admin.css, admin.js)
 - netlify/functions/   -> ranking.mjs (ranking), stat.mjs (contagem
                           anônima de uso) e admin.mjs (dados do painel)
 - netlify.toml         -> diz ao Netlify onde estão o jogo e a função
