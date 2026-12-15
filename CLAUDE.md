@@ -5,7 +5,7 @@ Jogo de quiz de futebol para crianças, em português do Brasil. A criança vê 
 - Site: https://adivinhe-o-time.netlify.app
 - Código aberto (MIT): https://github.com/marcoscaxias83/adivinhe-o-time (público: nunca colocar senha, e-mail ou dado pessoal no código; `divulgacao/`, `.claude/` e o texto do pedido ao Netlify ficam fora pelo `.gitignore`). Commits usam o e-mail noreply do GitHub (config local do repositório).
 - Admin: https://adivinhe-o-time.netlify.app/admin
-- Versão atual: **27**
+- Versão atual: **28**
 - Desenvolvedor exibido no jogo: "pai do Pereira"
 
 ## Estrutura
@@ -184,6 +184,7 @@ Cada função exporta a lógica testável (`handle`, `handleStat`, `handleAdmin`
 - `sw.js`: página inicial com rede primeiro (cai na cópia salva se estiver offline); `estilo.css`, `times.js` e `jogo.js` com `?v=N` guardados na instalação e usados direto da cópia (o endereço muda a cada versão); ícones, manifesto e fontes com cache e atualização por trás; **nunca** guarda `/api/*` nem `/admin`.
 - `manifest.webmanifest`: `start_url "./"`, `display "standalone"`, tema `#1fb1ff`.
 - iPhone não tem instalação automática: o aviso mostra passos e uma seta (iOS 26+: botão ⋯ embaixo à direita; iOS antigo: Compartilhar no meio; iPad: em cima). O aviso volta a cada 3 dias até instalar.
+- **Link para o Netlify (exigência do plano Open Source):** o rodapé da tela inicial e da tela de resultado tem o link "This site is powered by Netlify" para https://www.netlify.com, escrito no HTML (o selo do canto é colocado pelo Netlify e não aparece no código da página). Não tirar; o `verificar` confere.
 - O selo "Powered by Netlify" fica no canto de baixo: o `body` tem espaço extra embaixo para ele não cobrir botões. Não esconder o selo por código.
 
 ## Armazenamento no aparelho

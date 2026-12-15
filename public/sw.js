@@ -1,7 +1,7 @@
 // Adivinhe o time: funciona sem internet e pega a versão nova quando estiver online
-const CACHE = "adivinhe-v27";
+const CACHE = "adivinhe-v28";
 // estilo.css, times.js e jogo.js levam "?v=N" (o publicar troca o N): cada versão tem o seu endereço
-const CORE = ["./", "./index.html", "./estilo.css?v=27", "./times.js?v=27", "./jogo.js?v=27", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CORE = ["./", "./index.html", "./estilo.css?v=28", "./times.js?v=28", "./jogo.js?v=28", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

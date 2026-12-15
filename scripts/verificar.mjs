@@ -104,6 +104,9 @@ export function verificar(root = ROOT) {
       else if (html.endsWith("index.html") && !sw.includes(`"./${nome}?v=`)) erros.push(`sw.js não guarda ${nome} (o jogo não abriria sem internet)`);
     }
   }
+  // plano Open Source do Netlify: a página inicial precisa ter um link "This site is powered by Netlify" para netlify.com
+  if (!/<a [^>]*href="https:\/\/www\.netlify\.com"[^>]*>This site is powered by Netlify<\/a>/.test(index))
+    erros.push('index.html precisa do link "This site is powered by Netlify" para https://www.netlify.com (exigência do plano Open Source)');
   const ordem = JS_JOGO.map(a => index.indexOf(a.replace("public/", "") + "?v="));
   if (ordem.every(i => i >= 0) && ordem.some((i, k) => k && i < ordem[k - 1])) erros.push("index.html precisa carregar times.js antes de jogo.js");
   // salas online: o servidor da sala usa as mesmas regras de nome e bônus do ranking, e o limite de jogadores é o mesmo na tela

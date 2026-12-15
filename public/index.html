@@ -10,7 +10,7 @@
 <meta property="og:description" content="Quiz de futebol para crianças: adivinhe o time pelas cores e pistas. 302 times do mundo todo!">
 <meta property="og:image" content="https://adivinhe-o-time.netlify.app/icon-512.png">
 <meta property="og:locale" content="pt_BR">
-<meta name="version" content="27">
+<meta name="version" content="28">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -22,7 +22,7 @@
 <meta name="claude:search" content="Jogo de quiz de futebol para crianças e amigos: cada jogador informa o nome, escolhe campeonatos do mundo todo e o nível fácil (30 segundos) ou difícil (20 segundos). Cada pergunta mostra uma camisa genérica com o padrão do uniforme do time e pistas como estádio, títulos ou jogadores famosos, com cinco opções do mesmo campeonato. Modo para vários jogadores passando o celular, ranking no final, pontos por rapidez com bônus para quem escolhe mais campeonatos, 20 perguntas por partida, ranking geral online por modo fácil e difícil, histórico de partidas que pode ser apagado e botão para compartilhar o resultado pelo WhatsApp. Tem crédito do desenvolvedor e pode ser instalado no celular como aplicativo (PWA), com instruções para iPhone e Android. Visual colorido e infantil com céu, gramado, bola mascote, botões coloridos e confete, estilo jogo de perguntas e respostas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=27">
+<link rel="stylesheet" href="estilo.css?v=28">
 <script>
 /* tema "dia" ou "noite": aplica antes de desenhar a página. Sem escolha salva, segue o modo do celular */
 try{var t=JSON.parse(localStorage.getItem("adt-tema")||"null");if(t!=="noite"&&t!=="dia")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"noite":"dia";document.documentElement.setAttribute("data-tema",t)}catch(e){}
@@ -50,7 +50,7 @@ try{var t=JSON.parse(localStorage.getItem("adt-tema")||"null");if(t!=="noite"&&t
       <div class="clr" id="clrAsk" hidden><p>Apagar todas as partidas e recordes deste aparelho?</p><button class="btn danger" id="clrYes">Sim, apagar</button><button class="btn ghost" id="clrNo">Cancelar</button></div>
     </div>
   </section>
-  <p class="cred">Desenvolvedor: <b>pai do Pereira</b><span class="ver">Versão 27</span><button id="relOpen">⚠️ Relatar um problema</button><a class="oss" href="https://github.com/marcoscaxias83/adivinhe-o-time" target="_blank" rel="noopener">Jogo grátis e de código aberto</a></p>
+  <p class="cred">Desenvolvedor: <b>pai do Pereira</b><span class="ver">Versão 28</span><button id="relOpen">⚠️ Relatar um problema</button><a class="oss" href="https://github.com/marcoscaxias83/adivinhe-o-time" target="_blank" rel="noopener">Jogo grátis e de código aberto</a><a class="oss" href="https://www.netlify.com" target="_blank" rel="noopener">This site is powered by Netlify</a></p>
 </div>
 
 <!-- Aviso de instalação -->
@@ -219,11 +219,11 @@ try{var t=JSON.parse(localStorage.getItem("adt-tema")||"null");if(t!=="noite"&&t
     <div class="miss" id="missBox" hidden><p class="lbl" id="missT">Times que você errou</p><ul id="missL"></ul></div>
   </section>
   <p class="note">As camisas são desenhos genéricos com as cores e o padrão do uniforme de cada time.</p>
-  <p class="cred">Desenvolvedor: <b>pai do Pereira</b><span class="ver">Versão 27</span></p>
+  <p class="cred">Desenvolvedor: <b>pai do Pereira</b><span class="ver">Versão 28</span><a class="oss" href="https://www.netlify.com" target="_blank" rel="noopener">This site is powered by Netlify</a></p>
 </div>
 
 <div class="cf" id="cf" aria-hidden="true"></div>
-<script src="times.js?v=27"></script>
-<script src="jogo.js?v=27"></script>
+<script src="times.js?v=28"></script>
+<script src="jogo.js?v=28"></script>
 </body>
 </html>
